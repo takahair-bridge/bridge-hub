@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>b・map ｜ bridge hair salon</title>
+<meta name="description" content="北浜のマンツーマンサロン bridge のスタイリストが歩いて見つけた、まわりのお店と観光。Places around Kitahama, Osaka, found on foot by the stylists of bridge.">
+<meta name="robots" content="noindex, follow">
+<meta property="og:title" content="b・map ｜ bridge hair salon">
+<meta property="og:description" content="bridge のまわりの、観光・ごはん・カフェ。Places around bridge, Kitahama.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hub.personalhairstylist.info/map/">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+/* b・map（公開ページ）v1.0 テスト版4｜2026-12-12 開発室｜テスト版4：はじめから入っているお店と同じお店（同じ名前か、同じ位置）がシートから届いても、ピンを2つ出さない｜テスト版3は 2026-12-11｜テスト版3：最初のお店16軒（TAKA 12/11）｜テスト版2：お客様もひとこと・だれが足したかは ス／ク の札（TAKA 12/10）｜絵の正：Design「b・map 画面の案 v2」(12/9) */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#F7F3EE;color:#3D2B1F;font-family:'Noto Serif JP',serif;-webkit-text-size-adjust:100%}
+button{font-family:inherit;color:inherit}
+.app{display:flex;flex-direction:column;height:100%;height:100dvh;max-width:560px;margin:0 auto;background:#F7F3EE;overflow:hidden}
+.hd{padding:calc(14px + env(safe-area-inset-top)) 20px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.hd h1{margin:0;font-size:22px;font-weight:500;letter-spacing:.08em}
+.hd .sub{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.18em;color:#7A6A5A;margin-top:2px}
+.lang{display:flex;border:1px solid #C4A882;border-radius:999px;overflow:hidden;flex:none}
+.lang button{min-height:44px;padding:0 13px;border:none;cursor:pointer;font-size:12px;letter-spacing:.04em;background:#fff;color:#3D2B1F}
+.lang button[aria-pressed="true"]{background:#3D2B1F;color:#F7F0E6}
+.cats{flex:none;padding:0 14px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border-radius:999px;cursor:pointer;font-size:12.5px;letter-spacing:.04em;border:1px solid #D9CDBB;background:#fff}
+.cat .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;flex:none}
+.cat .e{font-family:'Jost',sans-serif;font-size:10px;letter-spacing:.08em;opacity:.75;margin-left:5px}
+.cat[aria-pressed="true"]{color:#fff}
+.cat[aria-pressed="true"] .d{background:#fff!important}
+.mapwrap{position:relative;flex:1 1 auto;min-height:300px;border-top:1px solid #E4DACB;border-bottom:1px solid #E4DACB;overflow:hidden}
+#map{position:absolute;inset:0;background:#F1ECE2}
+.addbtn{position:absolute;right:12px;top:12px;min-height:44px;padding:0 16px;background:#fff;border:1px solid #C4A882;border-radius:999px;font-size:12.5px;letter-spacing:.06em;cursor:pointer;z-index:4;box-shadow:0 1px 4px rgba(61,43,31,.18)}
+.count{position:absolute;left:12px;bottom:10px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.08em;color:#6B5B4B;background:rgba(255,255,255,.85);padding:2px 9px;border-radius:999px;z-index:2;pointer-events:none}
+.home{position:absolute;right:12px;bottom:40px;min-height:44px;min-width:44px;padding:0 12px;background:#fff;border:1px solid #C4A882;border-radius:999px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.12em;cursor:pointer;z-index:2}
+/* ピン */
+.pin{width:44px;height:44px;padding:0;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pin .f{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(61,43,31,.35)}
+.pin.on .f,.pin.br .f{width:34px;height:34px}
+.pin svg{width:16px;height:16px}
+.brtag{pointer-events:none}.brtag span{display:inline-block;margin-left:24px;background:#3D2B1F;color:#F7F0E6;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.14em;padding:3px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(61,43,31,.25)}
+/* カード */
+.card{flex:none;min-height:212px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;background:#fff}
+.card .top{display:flex;align-items:center;gap:8px;min-height:22px}
+.card .cd{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.card .ck{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.16em;color:#6B5B4B}
+.card .marks{margin-left:auto;display:inline-flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.card .mk{display:inline-flex;align-items:center;gap:5px;font-size:11px;border:1px solid #E4DACB;border-radius:999px;padding:2px 9px}
+.card .mk b{font-weight:400}
+.card .bd{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:12px;font-family:'Noto Serif JP','Jost',serif;color:#fff;flex:none}
+.card .bd.s{background:#3D2B1F}
+.card .bd.c{background:#B08D57}
+.card h2{margin:0;font-size:17px;font-weight:500;letter-spacing:.04em;line-height:1.5}
+.card .en{font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.06em;color:#6B5B4B}
+.card .tx{font-size:12.5px;line-height:1.85;color:#4A3A2C;margin:0}
+.card .tx2{font-family:'Jost',sans-serif;font-size:12px;line-height:1.6;color:#6B5B4B;margin:0}
+.card .act{margin-top:auto;display:flex;gap:8px;padding-top:4px}
+.card .go{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;background:#3D2B1F;color:#F7F0E6;text-decoration:none;border-radius:999px;font-size:13px;letter-spacing:.1em}
+.card .sh{min-width:76px;min-height:46px;background:none;border:1px solid #C4A882;border-radius:999px;font-size:12px;letter-spacing:.1em;cursor:pointer}
+.ph{display:inline-block}
+/* 足す */
+.sheet{position:absolute;inset:0;background:rgba(61,43,31,.45);z-index:6;display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sheet .in{width:100%;background:#fff;border-radius:16px 16px 0 0;padding:16px 20px 18px;display:flex;flex-direction:column;gap:9px;max-height:100%;overflow:auto}
+.sheet .ttl{display:flex;justify-content:space-between;align-items:center}
+.sheet .ttl b{font-size:15px;font-weight:500;letter-spacing:.06em}
+.sheet .x{width:44px;height:44px;margin:-10px -12px -10px 0;background:none;border:none;font-size:20px;color:#6B5B4B;cursor:pointer}
+.sheet label{font-size:11px;color:#6B5B4B;display:flex;flex-direction:column;gap:4px}
+.sheet input{height:44px;border:1px solid #D9CDBB;border-radius:8px;padding:0 12px;font-size:16px;font-family:inherit;color:#3D2B1F}
+.sheet .ac{display:flex;gap:6px;flex-wrap:wrap}
+.sheet .ac button{min-height:40px;padding:0 13px;border-radius:999px;cursor:pointer;font-size:12px;border:1px solid #D9CDBB;background:#fff}
+.sheet .ac button[aria-pressed="true"]{color:#fff}
+.sheet .nt{font-size:11px;line-height:1.7;color:#6B5B4B;margin:0}
+.sheet .ng{font-size:12px;line-height:1.7;color:#8A3A1F;margin:0}
+.sheet .ok{min-height:46px;background:#3D2B1F;color:#F7F0E6;border:none;border-radius:999px;font-size:13px;letter-spacing:.12em;cursor:pointer}
+.sheet .ok:disabled{opacity:.5}
+.placebar{position:absolute;left:12px;right:12px;bottom:12px;z-index:5;background:#fff;border:1px solid #C4A882;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(61,43,31,.2)}
+.placebar[hidden]{display:none}
+.placebar p{margin:0;font-size:12px;line-height:1.7}
+.placebar .row{display:flex;gap:8px}
+.placebar .row button{flex:1;min-height:44px;border-radius:999px;font-size:12.5px;letter-spacing:.08em;cursor:pointer;border:1px solid #C4A882;background:#fff}
+.placebar .row .ok{background:#3D2B1F;color:#F7F0E6;border:none}
+.toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:#3D2B1F;color:#F7F0E6;font-size:12.5px;line-height:1.7;padding:10px 16px;border-radius:12px;z-index:8;width:max-content;max-width:86%;text-align:center}
+.toast[hidden]{display:none}
+.maplibregl-ctrl-attrib{font-family:'Jost',sans-serif;font-size:10px}
+.test{position:fixed;left:6px;top:calc(2px + env(safe-area-inset-top));z-index:20;font:10px/1.4 'Jost',sans-serif;background:#fff8e6;border:1px solid #e2b866;color:#7a5200;padding:2px 6px;border-radius:6px}
+.test[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hd">
+    <div><h1>b・map</h1><div class="sub">KITAHAMA, AROUND bridge</div></div>
+    <div class="lang" role="group" aria-label="Language"><button type="button" id="lj" aria-pressed="true">日本語</button><button type="button" id="le" aria-pressed="false">English</button></div>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="mapwrap">
+    <div id="map" role="region" aria-label="地図"></div>
+    <button type="button" class="addbtn" id="addbtn"></button>
+    <button type="button" class="home" id="home" aria-label="bridge">bridge</button>
+    <div class="count" id="count"></div>
+    <div class="placebar" id="placebar" hidden><p id="placemsg"></p><div class="row"><button type="button" id="placeback"></button><button type="button" class="ok" id="placego"></button></div></div>
+    <div class="toast" id="toast" hidden></div>
+    <div class="sheet" id="sheet" hidden>
+      <div class="in" role="dialog" aria-modal="true" aria-labelledby="sttl">
+        <div class="ttl"><b id="sttl"></b><button type="button" class="x" id="sx" aria-label="とじる">×</button></div>
+        <label><span id="lname"></span><input type="text" id="fname" maxlength="40" autocomplete="off"></label>
+        <label><span id="laddr"></span><input type="text" id="faddr" maxlength="80" autocomplete="off"></label>
+        <label><span id="lnote"></span><input type="text" id="fnote2" maxlength="60" autocomplete="off"></label>
+        <div style="font-size:11px;color:#6B5B4B" id="lcat"></div>
+        <div class="ac" id="fcats"></div>
+        <p class="nt" id="fnote"></p>
+        <p class="ng" id="fng" hidden></p>
+        <button type="button" class="ok" id="fgo"></button>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="card" aria-live="polite"></div>
+</div>
+<div class="test" id="testmark" hidden></div>
+<script src="lib/maplibre-gl.js"></script>
+<script src="lib/pmtiles.js"></script>
+<script src="lib/basemaps.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* ── 設定（数字や URL は、ここだけ） ── */
+  var VER = 'b・map v1.0 テスト版4';
+  var GAS = 'https://script.google.com/macros/s/AKfycbzgRbG7mhJZx9x9UQs5PUyj-D6xZprBJsuB2rzcC_-B939P_4lxvSHUYr3OOWbA2kTnNw/exec';
+  var BRIDGE = { lat: 34.6899583, lng: 135.5040051 };
+  var HOME = { center: [135.5052, 34.6915], zoom: 15.1 };   // はじめの見え方（中之島と bridge が両方入る）   // 高麗橋2-5-10 オーバンビル2F（Googleマップのピン・12/10 に読んだ）
+  var TILES = { japan: 'tiles/japan_z0_8.pmtiles', osaka: 'tiles/osaka_z9_15.pmtiles', kyoto: 'tiles/kyoto_z9_15.pmtiles', nara: 'tiles/nara_z9_15.pmtiles', tokyo: 'tiles/tokyo_z9_15.pmtiles' };
+  var GEO = 'https://msearch.gsi.go.jp/address-search/AddressSearch?q=';   // 国土地理院の住所検索
+  var Q = new URLSearchParams(location.search);
+  var TEST = Q.get('src') === 'test';
+
+  var C = {
+    see:    { ja: '観光', en: 'See', color: '#0F6E56', icon: 'M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10l9-6 9 6' },
+    eat:    { ja: 'ごはん', en: 'Eat', color: '#A8431F', icon: 'M3 11h18a9 9 0 0 1-18 0zM8 4v3M12 3v4M16 4v3' },
+    cafe:   { ja: 'カフェ', en: 'Cafe', color: '#8A6410', icon: 'M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2' },
+    shop:   { ja: '買いもの', en: 'Shop', color: '#3E4C7A', icon: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2' },
+    useful: { ja: '便利', en: 'Useful', color: '#55616B', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5' },
+    bridge: { ja: 'bridge', en: 'You are here', color: '#3D2B1F', icon: 'M3 17c3-8 15-8 18 0M3 17h18M8 17v-4M12 17v-6M16 17v-4' }
+  };
+  var KEYS = ['see', 'eat', 'cafe', 'shop', 'useful'];
+  var T = {
+    ja: { all: 'すべて', add: '＋ お店を足す', addTitle: 'お店を足す', fName: '店名', fAddr: '住所', fNote: 'ひとこと（あれば）', phNote: '例：わらび餅がおいしい', fCat: '種類', phName: '例：川の見えるカフェ', phAddr: '例：大阪市中央区北浜1-1',
+          addNote: '住所から、地図の位置を出します。少しずれていたら、ピンを動かして直せます。', addGo: '位置を出す', map: 'Googleマップでひらく', share: '送る',
+          places: ' か所', placeMsg: 'この場所でよければ「送る」を。ずれていたら、ピンを動かしてください。', back: 'もどる', send: '送る',
+          thanks: 'ありがとうございます。スタッフが確かめてから、地図にのせます。', ngName: '店名を入れてください。', ngAddr: '住所を入れてください。', ngCat: '種類をえらんでください。',
+          ngLink: 'URL や電話番号は入れられません。', ngGeo: '住所から位置が見つかりませんでした。番地まで入れて、もう一度。', ngNet: '届きませんでした。少し時間をおいて、もう一度。',
+          ngFar: '日本の中の場所だけ、足せます。', copied: 'リンクをコピーしました。', home: 'bridge', guest: 'お客様のおすすめ', staff: 'スタッフのおすすめ', bS: 'ス', bC: 'ク', mapLabel: '地図' },
+    en: { all: 'All', add: '+ Add a place', addTitle: 'Add a place', fName: 'Name', fAddr: 'Address', fNote: 'One line (optional)', phNote: 'e.g. Great warabi-mochi', fCat: 'Category', phName: 'e.g. A cafe by the river', phAddr: 'e.g. 1-1 Kitahama, Chuo-ku, Osaka',
+          addNote: 'We find the spot from the address. If it is a little off, drag the pin to fix it.', addGo: 'Find on map', map: 'Open in Google Maps', share: 'Share',
+          places: ' places', placeMsg: 'If this is the spot, tap Send. If not, drag the pin.', back: 'Back', send: 'Send',
+          thanks: 'Thank you. Our staff will check it before it appears on the map.', ngName: 'Please enter a name.', ngAddr: 'Please enter an address.', ngCat: 'Please choose a category.',
+          ngLink: 'Links and phone numbers cannot be added.', ngGeo: 'We could not find that address. Please add the street number and try again.', ngNet: 'It did not go through. Please try again in a moment.',
+          ngFar: 'Only places in Japan can be added.', copied: 'Link copied.', home: 'bridge', guest: 'Recommended by a guest', staff: 'Recommended by our staff', bS: 'S', bC: 'C', mapLabel: 'Map' }
+  };
+
+  /* はじめから置く場所（観光は実在の場所。位置は地図のもとの POI から読んだ値・12/10）。シートの「公開」の行が、これに足される */
+  var SEED = [   // seed＝bridge がはじめから置く場所（札は付けない）
+    { id: 'bridge', k: 'bridge', lat: BRIDGE.lat, lng: BRIDGE.lng, ja: 'bridge', en: 'bridge hair salon', note: 'ここが bridge です。帰り道に寄れる場所を、スタッフが歩いて見つけました。', noteEn: 'Places our stylists found on foot, all near the salon.', q: 'bridge hair salon 北浜', marks: [] },
+    { id: 's1', k: 'see', lat: 34.693541, lng: 135.504009, ja: '大阪市中央公会堂', en: 'Osaka City Central Public Hall', note: '赤レンガの建物。夕方、灯りがともるころがきれいです。', noteEn: 'A red-brick hall. Lovely when the lights come on at dusk.', q: '大阪市中央公会堂' },
+    { id: 's2', k: 'see', lat: 34.69342, lng: 135.505486, ja: '大阪市立東洋陶磁美術館', en: 'Museum of Oriental Ceramics', note: '静かに過ごせる美術館。雨の日にも。', noteEn: 'A quiet museum. Good for a rainy day.', q: '大阪市立東洋陶磁美術館' },
+    { id: 's3', k: 'see', lat: 34.6931, lng: 135.506331, ja: 'こども本の森 中之島', en: 'Nakanoshima Children’s Book Forest', note: '壁いっぱいの本棚。お子さま連れの方に。', noteEn: 'Walls of books. Nice with children.', q: 'こども本の森 中之島' },
+    { id: 's4', k: 'see', lat: 34.692006, lng: 135.508979, ja: '中之島公園 バラ園', en: 'Nakanoshima Rose Garden', note: '川にはさまれた公園。5月と10月はバラの季節です。', noteEn: 'A park between two rivers. Roses in May and October.', q: '中之島公園 バラ園' },
+    { id: 's5', k: 'see', lat: 34.692628, lng: 135.507249, ja: '難波橋（ライオン橋）', en: 'Naniwabashi Bridge', note: '橋のたもとに、石のライオンがいます。', noteEn: 'Stone lions guard each end of the bridge.', q: '難波橋 大阪' },
+    { id: 's6', k: 'see', lat: 34.691583, lng: 135.506854, ja: '大阪取引所', en: 'Osaka Exchange', note: '丸い玄関の建物。北浜駅を出てすぐです。', noteEn: 'The round-fronted building right by Kitahama Station.', q: '大阪取引所' },
+    { id: 's7', k: 'see', lat: 34.691303, lng: 135.503284, ja: '適塾', en: 'Tekijuku', note: '江戸時代の学び舎。ビルのあいだに、木の家が残っています。', noteEn: 'An Edo-period school, still standing among office towers.', q: '適塾 大阪' },
+    { id: 's8', k: 'see', lat: 34.688809, lng: 135.506034, ja: '少彦名神社', en: 'Sukunahikona Shrine', note: '薬の町の、小さな神社。張子の虎のお守りがあります。', noteEn: 'A small shrine in the old medicine district.', q: '少彦名神社 大阪' },
+    // ── 最初のお店（TAKA が Googleマップに記していたお店・12/11 TAKA「入れておいて」。ス＝スタッフのおすすめ。位置は国土地理院の住所検索）──
+    { id: "f01", k: "eat", lat: 34.69178, lng: 135.501755, ja: "創作鉄板 一文字", en: "Teppan Ichimonji", note: "鉄板焼きのお店", noteEn: "Teppanyaki restaurant", q: "創作鉄板 一文字 大阪市中央区北浜3-5-19 B1", staff: true },
+    { id: "f02", k: "eat", lat: 34.691193, lng: 135.503586, ja: "Bar d'Arome", en: "Bar d'Arome", note: "カクテルのバー", noteEn: "Cocktail bar", q: "Bar d'Arome 大阪市中央区北浜3-3-14", staff: true },
+    { id: "f03", k: "eat", lat: 34.691082, lng: 135.5056, ja: "蕎麦しゃぶ 総本家 浪花そば 北浜", en: "Naniwa Soba Kitahama", note: "そばと、そばしゃぶ", noteEn: "Soba noodles and soba shabu-shabu", q: "蕎麦しゃぶ 総本家 浪花そば 北浜 大阪市中央区北浜2-4-14", staff: true },
+    { id: "f04", k: "cafe", lat: 34.69117, lng: 135.50882, ja: "北浜シーシャ thalātha（サラーサ）", en: "Kitahama Shisha thalātha", note: "シーシャのお店", noteEn: "Shisha lounge", q: "北浜シーシャ thalātha（サラーサ） 大阪市中央区北浜1-1-12 Y'Sピア北浜 6F", staff: true },
+    { id: "f05", k: "eat", lat: 34.69062, lng: 135.502838, ja: "祝い鳥 淀屋橋本店", en: "Iwaidori Yodoyabashi", note: "焼き鳥", noteEn: "Yakitori", q: "祝い鳥 淀屋橋本店 大阪市中央区今橋3-2-16", staff: true },
+    { id: "f06", k: "eat", lat: 34.690098, lng: 135.505859, ja: "㐂太八", en: "Kitahachi", note: "和食", noteEn: "Japanese cuisine", q: "㐂太八 大阪市中央区今橋2-2-10", staff: true },
+    { id: "f07", k: "cafe", lat: 34.691025, lng: 135.507111, ja: "パンカラト ブーランジェリーカフェ", en: "Pain Karato Boulangerie Cafe", note: "パン屋さんのカフェ", noteEn: "Bakery cafe", q: "パンカラト ブーランジェリーカフェ 大阪市中央区北浜1-9-8 1F", staff: true },
+    { id: "f08", k: "shop", lat: 34.690041, lng: 135.510101, ja: "まん福ベーカリー", en: "Manpuku Bakery", note: "パン屋さん", noteEn: "Bakery", q: "まん福ベーカリー 大阪市中央区北浜東5-1", staff: true },
+    { id: "f09", k: "shop", lat: 34.689507, lng: 135.510086, ja: "VISIONS -antiques & modern-", en: "VISIONS -antiques & modern-", note: "アンティークと服・雑貨", noteEn: "Antiques, clothing and goods", q: "VISIONS -antiques & modern- 大阪市中央区東高麗橋6-2 1F", staff: true },
+    { id: "f10", k: "eat", lat: 34.689156, lng: 135.50174, ja: "パブリック・バー The Court", en: "Public Bar The Court", note: "ウイスキーのバー", noteEn: "Whisky bar", q: "パブリック・バー The Court 大阪市中央区伏見町3-3-3", staff: true },
+    { id: "f11", k: "eat", lat: 34.688969, lng: 135.50174, ja: "イゾラータ", en: "Isolata", note: "イタリアン", noteEn: "Italian", q: "イゾラータ 大阪市中央区伏見町3-3-1", staff: true },
+    { id: "f12", k: "eat", lat: 34.687714, lng: 135.507416, ja: "つけ麺 井手 本店", en: "Tsukemen Ide", note: "つけ麺", noteEn: "Dipping noodles (tsukemen)", q: "つけ麺 井手 本店 大阪市中央区平野町1-8-5", staff: true },
+    { id: "f13", k: "shop", lat: 34.687431, lng: 135.506409, ja: "出入橋きんつば屋 北浜", en: "Deiribashi Kintsubaya Kitahama", note: "きんつばと和菓子", noteEn: "Kintsuba and Japanese sweets", q: "出入橋きんつば屋 北浜 大阪市中央区平野町2-2-13", staff: true },
+    { id: "f14", k: "see", lat: 34.686924, lng: 135.504135, ja: "船場ビルディング", en: "Senba Building", note: "1925年に建った、中庭のあるビル", noteEn: "A 1925 building with an inner courtyard", q: "船場ビルディング 大阪市中央区淡路町2-5-8", staff: true },
+    { id: "f15", k: "eat", lat: 34.68734, lng: 135.499771, ja: "寿司 藤やま", en: "Sushi Fujiyama", note: "お寿司", noteEn: "Sushi", q: "寿司 藤やま 大阪市中央区平野町4-2-3 1F", staff: true },
+    { id: "f16", k: "cafe", lat: 34.685951, lng: 135.503525, ja: "QUOI", en: "QUOI", note: "クロワッサンとベーグルのパン屋さん", noteEn: "Croissants and bagels", q: "QUOI 大阪市中央区瓦町3-2-13", staff: true }
+  ];
+
+  var S = { lang: 'ja', cat: 'all', sel: 'bridge', addCat: '', places: SEED.map(function (x) { return Object.assign({ seed: true }, x); }), adding: null };
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function t(k) { return T[S.lang][k]; }
+  function gmap(p) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.q || ((p.ja || p.name) + ' ' + (p.addr || ''))); }
+  // 文を「。」で行に分け、文節（budoux が無いので読点のあと）で折る箱に入れる
+  function lines(s) { return esc(s).split(/(?<=。)/).filter(function (x) { return x.trim(); }).map(function (x) { return x.split(/(?<=、)/).map(function (y) { return '<span class="ph">' + y + '</span>'; }).join(''); }).join('<br>'); }
+  function jl(s) { return S.lang === 'ja' ? lines(s) : esc(s); }   // 日本語は文ごとに行を改め、読点のあとで折る
+  if (TEST) { var tm = $('testmark'); tm.textContent = VER; tm.hidden = false; }
+
+  /* ── 地図 ── */
+  var proto = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', proto.tile);
+  var FLAVOR = Object.assign({}, basemaps.namedFlavor('light'), { background: '#F1ECE2', earth: '#F1ECE2', water: '#CFDADB', park_a: '#DFE6D2', park_b: '#DFE6D2', wood_a: '#E3E7D6', wood_b: '#E3E7D6', buildings: '#E8E0D3', pedestrian: '#EFE8DC' });
+  var DROP = { roads_oneway: 1, roads_shields: 1, pois: 1 };
+  function buildStyle(lang) {
+    var srcs = {}, under = [], over = [], bg = null;
+    Object.keys(TILES).forEach(function (name) {
+      var city = name !== 'japan';
+      srcs[name] = { type: 'vector', url: 'pmtiles://' + TILES[name], attribution: '<a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a> © <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' };
+      basemaps.layers(name, FLAVOR, { lang: lang }).forEach(function (l) {
+        if (DROP[l.id]) return;
+        if (l.type === 'background') { if (!bg) { bg = l; } return; }
+        l = JSON.parse(JSON.stringify(l)); l.id = name + '_' + l.id;
+        if (l.layout && l.layout['icon-image']) delete l.layout['icon-image'];
+        if (city) l.minzoom = Math.max(l.minzoom || 0, 9);
+        else if (l.type === 'symbol') l.maxzoom = Math.min(l.maxzoom || 24, 9);   // 全国の字は、街の細かい地図に重ねない
+        (l.type === 'symbol' ? over : under).push(l);
+      });
+    });
+    return { version: 8, glyphs: location.href.split(/[?#]/)[0].replace(/[^/]*$/, '') + 'glyphs/{fontstack}/{range}.pbf', sources: srcs, layers: [bg].concat(under, over) };
+  }
+  var map = new maplibregl.Map({
+    container: 'map', style: buildStyle('ja'), center: HOME.center, zoom: HOME.zoom, minZoom: 4, maxZoom: 18,
+    maxBounds: [[118, 20], [156, 48]], attributionControl: { compact: true }, localIdeographFontFamily: "'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif",
+    dragRotate: false, pitchWithRotate: false, touchPitch: false
+  });
+  map.touchZoomRotate.disableRotation();
+
+  /* ── ピン ── */
+  var markers = {};
+  function pinEl(p) {
+    var c = C[p.k] || C.useful, b = document.createElement('button');
+    b.type = 'button'; b.className = 'pin' + (p.k === 'bridge' ? ' br' : '');
+    b.innerHTML = '<span class="f" style="background:' + c.color + '"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + c.icon + '"/></svg></span>';
+    b.addEventListener('click', function (ev) { ev.stopPropagation(); pick(p.id, true); });
+    return b;
+  }
+  function shown() { return S.places.filter(function (p) { return p.k === 'bridge' || S.cat === 'all' || p.k === S.cat; }); }
+  function drawPins() {
+    var vis = {}; shown().forEach(function (p) { vis[p.id] = p; });
+    Object.keys(markers).forEach(function (id) { if (id !== '__tag' && !vis[id]) { markers[id].remove(); delete markers[id]; } });
+    Object.keys(vis).forEach(function (id) {
+      var p = vis[id];
+      if (!markers[id]) {
+        var el = pinEl(p);
+        markers[id] = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([p.lng, p.lat]).addTo(map);
+        if (p.k === 'bridge') {   // bridge のしるしは、地図を引いても消えない
+          var tag = document.createElement('div'); tag.className = 'brtag'; tag.innerHTML = '<span>bridge</span>';
+          markers.__tag = markers.__tag || new maplibregl.Marker({ element: tag, anchor: 'left' }).setLngLat([p.lng, p.lat]).addTo(map);
+        }
+      }
+      var el2 = markers[id].getElement(), c = C[p.k] || C.useful, on = id === S.sel;
+      el2.classList.toggle('on', on);
+      el2.style.zIndex = on ? 3 : (p.k === 'bridge' ? 2 : 1);
+      el2.querySelector('.f').style.boxShadow = '0 1px 4px rgba(61,43,31,.35)' + (on ? ',0 0 0 3px ' + c.color : '');
+      el2.setAttribute('aria-label', S.lang === 'en' ? ((p.en || p.ja) + ' (' + c.en + ')') : ((p.ja || p.en) + '（' + c.ja + '）'));
+    });
+    if (markers.__tag && !vis.bridge) { markers.__tag.remove(); delete markers.__tag; }
+    $('count').textContent = (shown().length - 1) + t('places');
+  }
+
+  /* ── 上の段・カード ── */
+  function drawCats() {
+    var en = S.lang === 'en';
+    $('cats').innerHTML = ['all'].concat(KEYS).map(function (k) {
+      var c = C[k] || { ja: T.ja.all, en: T.en.all, color: '#3D2B1F' }, on = S.cat === k;
+      return '<button type="button" class="cat" data-c="' + k + '" aria-pressed="' + on + '" style="' + (on ? 'background:' + c.color + ';border-color:' + c.color : '') + '">'
+        + '<span class="d" style="background:' + c.color + '"></span>' + esc(en ? c.en : c.ja) + (en ? '' : '<span class="e">' + esc(c.en) + '</span>') + '</button>';
+    }).join('');
+  }
+  function drawCard() {
+    var en = S.lang === 'en', list = shown(), p = list.filter(function (x) { return x.id === S.sel; })[0] || list[0], c = C[p.k] || C.useful;
+    var title = en ? (p.en || p.ja) : (p.ja || p.en), sub = en ? '' : (p.en && p.en !== p.ja ? p.en : '');
+    var text = en ? (p.noteEn || '') : (p.note || ''), text2 = en ? '' : (p.noteEn || '');
+    // だれが足したかは、札だけ（スタッフ＝ス／お客様＝ク。英語は S／C）。名前は出さない（TAKA 12/10）
+    var marks = (p.k === 'bridge' || (p.seed && !p.staff)) ? '' : '<span class="bd ' + (p.guest ? 'c' : 's') + '" title="' + esc(p.guest ? t('guest') : t('staff')) + '" aria-label="' + esc(p.guest ? t('guest') : t('staff')) + '">' + esc(p.guest ? t('bC') : t('bS')) + '</span>';
+    $('card').innerHTML = '<div class="top"><span class="cd" style="background:' + c.color + '"></span><span class="ck">' + esc(en ? c.en.toUpperCase() : (c.ja + '  ' + c.en.toUpperCase())) + '</span>'
+      + (marks ? '<span class="marks">' + marks + '</span>' : '') + '</div>'
+      + '<div><h2>' + esc(title) + '</h2>' + (sub ? '<div class="en">' + esc(sub) + '</div>' : '') + '</div>'
+      + (text ? '<p class="tx">' + (en ? esc(text) : lines(text)) + '</p>' : '') + (text2 ? '<p class="tx2">' + esc(text2) + '</p>' : '')
+      + '<div class="act"><a class="go" href="' + esc(gmap(p)) + '" target="_blank" rel="noopener">' + esc(t('map')) + '</a><button type="button" class="sh" id="share">' + esc(t('share')) + '</button></div>';
+  }
+  function drawText() {
+    document.documentElement.lang = S.lang;
+    $('lj').setAttribute('aria-pressed', S.lang === 'ja'); $('le').setAttribute('aria-pressed', S.lang === 'en');
+    $('addbtn').textContent = t('add'); $('home').textContent = t('home'); $('map').setAttribute('aria-label', t('mapLabel'));
+    $('sttl').textContent = t('addTitle'); $('lname').textContent = t('fName'); $('laddr').textContent = t('fAddr'); $('lcat').textContent = t('fCat');
+    $('lnote').textContent = t('fNote'); $('fnote2').placeholder = t('phNote'); $('fname').placeholder = t('phName'); $('faddr').placeholder = t('phAddr'); $('fnote').innerHTML = jl(t('addNote')); $('fgo').textContent = t('addGo');
+    $('placemsg').innerHTML = jl(t('placeMsg')); $('placeback').textContent = t('back'); $('placego').textContent = t('send');
+    $('fcats').innerHTML = KEYS.map(function (k) { var c = C[k], on = S.addCat === k;
+      return '<button type="button" data-a="' + k + '" aria-pressed="' + on + '" style="' + (on ? 'background:' + c.color + ';border-color:' + c.color : '') + '">' + esc(S.lang === 'en' ? c.en : c.ja) + '</button>'; }).join('');
+  }
+  function drawAll() { drawText(); drawCats(); drawPins(); drawCard(); }
+  function pick(id, fly) {
+    S.sel = id; drawPins(); drawCard();
+    var p = S.places.filter(function (x) { return x.id === id; })[0];
+    if (fly && p) map.easeTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 14.5), duration: 500 });
+    try { history.replaceState(null, '', location.pathname + '?' + new URLSearchParams(Object.assign(TEST ? { src: 'test' } : {}, id !== 'bridge' ? { p: id } : {}, S.lang === 'en' ? { lang: 'en' } : {})).toString()); } catch (e) {}
+  }
+  function toast(msg, ms) { var el = $('toast'); el.innerHTML = jl(msg); el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, ms || 3200); }
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button') : null; if (!b) return;
+    if (b.id === 'lj' || b.id === 'le') { setLang(b.id === 'le' ? 'en' : 'ja'); return; }
+    if (b.dataset.c) { S.cat = b.dataset.c; var l = shown(); if (!l.some(function (x) { return x.id === S.sel; })) S.sel = 'bridge'; drawCats(); drawPins(); drawCard(); return; }
+    if (b.id === 'home') { pick('bridge', false); map.easeTo({ center: HOME.center, zoom: HOME.zoom, duration: 600 }); return; }
+    if (b.id === 'share') { share(); return; }
+    if (b.id === 'addbtn') { openAdd(); return; }
+    if (b.id === 'sx') { closeAdd(); return; }
+    if (b.dataset.a) { S.addCat = b.dataset.a; drawText(); return; }
+    if (b.id === 'fgo') { findPlace(); return; }
+    if (b.id === 'placeback') { endPlace(true); return; }
+    if (b.id === 'placego') { sendPlace(); return; }
+  });
+  function setLang(lang) {
+    if (S.lang === lang) return; S.lang = lang; drawAll();
+    map.setStyle(buildStyle(lang), { diff: false });
+    pick(S.sel, false);
+  }
+  function share() {
+    var url = location.origin + location.pathname + (S.sel !== 'bridge' ? '?p=' + encodeURIComponent(S.sel) : '') + (S.lang === 'en' ? (S.sel !== 'bridge' ? '&' : '?') + 'lang=en' : '');
+    var p = S.places.filter(function (x) { return x.id === S.sel; })[0] || SEED[0];
+    var data = { title: 'b・map', text: (S.lang === 'en' ? (p.en || p.ja) : (p.ja || p.en)) + ' — b・map', url: url };
+    if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(url).then(function () { toast(t('copied')); }); } catch (e) { toast(url); }
+  }
+
+  /* ── お店を足す（お客様も）：住所 → 位置 → ピンを動かして直す → 送る。送ったものは、スタッフが確かめてから地図に出る ── */
+  var BAD = /(https?:|www\.|\.com|\.jp|@|\d{2,4}[-‐ー−]\d{2,4}[-‐ー−]\d{3,4}|\d{10,11})/i;
+  function openAdd() { $('fng').hidden = true; $('sheet').hidden = false; setTimeout(function () { $('fname').focus(); }, 50); }
+  function closeAdd() { $('sheet').hidden = true; }
+  function ng(k) { var el = $('fng'); el.innerHTML = jl(t(k)); el.hidden = false; }
+  function findPlace() {
+    var name = $('fname').value.trim(), addr = $('faddr').value.trim(), note = $('fnote2').value.trim();
+    if (!name) return ng('ngName'); if (!addr) return ng('ngAddr'); if (!S.addCat) return ng('ngCat');
+    if (BAD.test(name) || BAD.test(note) || /https?:|www\./i.test(addr)) return ng('ngLink');
+    $('fgo').disabled = true;
+    fetch(GEO + encodeURIComponent(addr)).then(function (r) { return r.json(); }).then(function (a) {
+      $('fgo').disabled = false;
+      var h = (a || [])[0]; if (!h || !h.geometry) return ng('ngGeo');
+      var lng = +h.geometry.coordinates[0], lat = +h.geometry.coordinates[1];
+      if (!(lat > 20 && lat < 46 && lng > 122 && lng < 154)) return ng('ngFar');
+      startPlace({ name: name, addr: addr, note: note, cat: S.addCat, lat: lat, lng: lng });
+    }).catch(function () { $('fgo').disabled = false; ng('ngGeo'); });
+  }
+  var tmp = null;
+  function startPlace(o) {
+    S.adding = o; closeAdd();
+    var el = pinEl({ id: '_new', k: o.cat }); el.classList.add('on'); el.onclick = null;
+    tmp = new maplibregl.Marker({ element: el, draggable: true, anchor: 'center' }).setLngLat([o.lng, o.lat]).addTo(map);
+    map.easeTo({ center: [o.lng, o.lat], zoom: 17, duration: 600 });
+    $('placebar').hidden = false;
+  }
+  function endPlace(back) {
+    if (tmp) { tmp.remove(); tmp = null; } $('placebar').hidden = true;
+    if (back) $('sheet').hidden = false; else S.adding = null;
+  }
+  function sendPlace() {
+    var o = S.adding; if (!o || !tmp) return; var ll = tmp.getLngLat();
+    var q = { action: 'mapGuestAdd', name: o.name, addr: o.addr, cat: o.cat, lat: ll.lat.toFixed(6), lng: ll.lng.toFixed(6), ja: o.note || '', lang: S.lang };
+    $('placego').disabled = true;
+    fetch(GAS + '?' + new URLSearchParams(q).toString()).then(function (r) { return r.json(); }).then(function (d) {
+      $('placego').disabled = false;
+      if (!d || d.result !== 'ok') throw 0;
+      endPlace(false); $('fname').value = ''; $('faddr').value = ''; $('fnote2').value = ''; S.addCat = ''; drawText();
+      toast(t('thanks'), 5200);   // 確かめるまでは、地図には出ない（本人にも）
+    }).catch(function () { $('placego').disabled = false; toast(t('ngNet')); });
+  }
+
+  /* ── シートの「公開」の行を読む（届かないときは、はじめの場所だけ） ── */
+  function load() {
+    fetch(GAS + '?action=mapPublic&v=2').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || d.result !== 'ok' || !Array.isArray(d.list)) return;
+      var add = d.list.filter(function (x) { return isFinite(+x.lat) && isFinite(+x.lng) && +x.lat && C[x.cat]; })
+        .filter(function (x) { return !SEED.some(function (s0) { return s0.ja === x.name || (Math.abs(s0.lat - (+x.lat)) < 0.00002 && Math.abs(s0.lng - (+x.lng)) < 0.00002); }); })   /* テスト版4：同じお店を2つ出さない */
+       .map(function (x) {
+        return { id: 'g_' + x.id, k: x.cat, lat: +x.lat, lng: +x.lng, ja: x.name, en: x.nameEn || '', note: x.ja || '', noteEn: x.en || '', addr: x.addr || '', q: x.name + ' ' + (x.addr || ''), marks: x.marks || [], guest: x.from === 'guest' };
+      });
+      S.places = SEED.map(function (x) { return Object.assign({ seed: true }, x); }).concat(add); drawPins(); drawCard();
+      var want = Q.get('p'); if (want && S.places.some(function (x) { return x.id === want; })) pick(want, true);
+    }).catch(function () {});
+  }
+  if (Q.get('lang') === 'en') { S.lang = 'en'; map.setStyle(buildStyle('en'), { diff: false }); }
+  var want0 = Q.get('p'); if (want0 && SEED.some(function (x) { return x.id === want0; })) S.sel = want0;
+  drawAll(); load();
+  if (S.sel !== 'bridge') pick(S.sel, true);
+  window.__bmap = { map: map, S: S, ver: VER };
+})();
+</script>
+</body>
+</html>
