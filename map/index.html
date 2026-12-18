@@ -91,6 +91,11 @@ button{font-family:inherit;color:inherit}
 .maplibregl-ctrl-attrib{font-family:'Jost',sans-serif;font-size:10px}
 .test{position:fixed;left:6px;top:calc(2px + env(safe-area-inset-top));z-index:20;font:10px/1.4 'Jost',sans-serif;background:#fff8e6;border:1px solid #e2b866;color:#7a5200;padding:2px 6px;border-radius:6px}
 .test[hidden]{display:none}
+/* ★ v1.1 アプリの中：見出し・お店を足す・送るは、アプリの側にあるので出さない */
+body.emb .hd,body.emb #addbtn,body.emb .card .sh,body.emb #count{display:none}   /* 件数も出さない（アプリの約束） */
+body.emb .mapwrap{min-height:260px}
+body.emb .cats{padding-top:10px}
+body.emb .card{min-height:168px}
 </style>
 </head>
 <body>
@@ -131,7 +136,7 @@ button{font-family:inherit;color:inherit}
 (function () {
   'use strict';
   /* ── 設定（数字や URL は、ここだけ） ── */
-  var VER = 'b・map v1.0 テスト版4';
+  var VER = 'b・map v1.1';
   var GAS = 'https://script.google.com/macros/s/AKfycbzgRbG7mhJZx9x9UQs5PUyj-D6xZprBJsuB2rzcC_-B939P_4lxvSHUYr3OOWbA2kTnNw/exec';
   var BRIDGE = { lat: 34.6899583, lng: 135.5040051 };
   var HOME = { center: [135.5052, 34.6915], zoom: 15.1 };   // はじめの見え方（中之島と bridge が両方入る）   // 高麗橋2-5-10 オーバンビル2F（Googleマップのピン・12/10 に読んだ）
@@ -139,6 +144,8 @@ button{font-family:inherit;color:inherit}
   var GEO = 'https://msearch.gsi.go.jp/address-search/AddressSearch?q=';   // 国土地理院の住所検索
   var Q = new URLSearchParams(location.search);
   var TEST = Q.get('src') === 'test';
+  var EMB = Q.get('embed') === 'app' && window.parent !== window;   // ★ v1.1 アプリの中（iframe）のときだけ
+  var APP_ORIGIN = /^https:\/\/bridge-app-d9c47(--[a-z0-9-]+)?\.(web\.app|firebaseapp\.com)$/;   // ★ v1.1 受け取ってよい住所（本番とお試し）
 
   var C = {
     see:    { ja: '観光', en: 'See', color: '#0F6E56', icon: 'M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10l9-6 9 6' },
@@ -203,6 +210,7 @@ button{font-family:inherit;color:inherit}
   function lines(s) { return esc(s).split(/(?<=。)/).filter(function (x) { return x.trim(); }).map(function (x) { return x.split(/(?<=、)/).map(function (y) { return '<span class="ph">' + y + '</span>'; }).join(''); }).join('<br>'); }
   function jl(s) { return S.lang === 'ja' ? lines(s) : esc(s); }   // 日本語は文ごとに行を改め、読点のあとで折る
   if (TEST) { var tm = $('testmark'); tm.textContent = VER; tm.hidden = false; }
+  if (EMB) document.body.classList.add('emb');
 
   /* ── 地図 ── */
   var proto = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', proto.tile);
@@ -377,6 +385,7 @@ button{font-family:inherit;color:inherit}
   function load() {
     fetch(GAS + '?action=mapPublic&v=2').then(function (r) { return r.json(); }).then(function (d) {
       if (!d || d.result !== 'ok' || !Array.isArray(d.list)) return;
+      if (S.fromApp) return;   // ★ v1.1 アプリから一覧が届いていれば、そちらを使う
       var add = d.list.filter(function (x) { return isFinite(+x.lat) && isFinite(+x.lng) && +x.lat && C[x.cat]; })
         .filter(function (x) { return !SEED.some(function (s0) { return s0.ja === x.name || (Math.abs(s0.lat - (+x.lat)) < 0.00002 && Math.abs(s0.lng - (+x.lng)) < 0.00002); }); })   /* テスト版4：同じお店を2つ出さない */
        .map(function (x) {
@@ -388,6 +397,31 @@ button{font-family:inherit;color:inherit}
   }
   if (Q.get('lang') === 'en') { S.lang = 'en'; map.setStyle(buildStyle('en'), { diff: false }); }
   var want0 = Q.get('p'); if (want0 && SEED.some(function (x) { return x.id === want0; })) S.sel = want0;
+  /* ★ v1.1 アプリの中：スタッフが見ているお店（まだ公開していないものも）を受け取って描く。街のボタンで動く */
+  function fromApp(list) {
+    var add = list.filter(function (x) { return x && isFinite(+x.lat) && isFinite(+x.lng) && +x.lat && C[x.cat]; })
+      .filter(function (x) { return !SEED.some(function (s0) { return s0.ja === x.name || (Math.abs(s0.lat - (+x.lat)) < 0.00002 && Math.abs(s0.lng - (+x.lng)) < 0.00002); }); })
+      .map(function (x) {
+        return { id: 'a_' + String(x.id), k: x.cat, lat: +x.lat, lng: +x.lng, ja: String(x.name || ''), en: String(x.nameEn || ''), note: String(x.ja || ''), noteEn: String(x.en || ''),
+                 addr: String(x.addr || ''), q: String(x.name || '') + ' ' + String(x.addr || ''), marks: [], guest: x.from === 'guest', staff: x.from !== 'guest' };
+      });
+    S.fromApp = true;
+    S.places = SEED.map(function (x) { return Object.assign({ seed: true }, x); }).concat(add);
+    if (!S.places.some(function (x) { return x.id === S.sel; })) S.sel = 'bridge';
+    drawPins(); drawCard();
+  }
+  if (EMB) {
+    window.addEventListener('message', function (ev) {
+      if (ev.source !== window.parent || !APP_ORIGIN.test(String(ev.origin))) return;
+      var d = ev.data || {};
+      if (d.type === 'bmap-pins' && Array.isArray(d.list)) { fromApp(d.list.slice(0, 500)); return; }
+      if (d.type === 'bmap-fly' && isFinite(+d.lat) && isFinite(+d.lng)) {
+        pick('bridge', false);
+        map.easeTo({ center: [+d.lng, +d.lat], zoom: Math.min(16, Math.max(11, +d.zoom || 14)), duration: 700 });
+      }
+    });
+    try { window.parent.postMessage({ type: 'bmap-ready' }, '*'); } catch (e) {}   // 中身は「用意ができた」だけ
+  }
   drawAll(); load();
   if (S.sel !== 'bridge') pick(S.sel, true);
   window.__bmap = { map: map, S: S, ver: VER };
