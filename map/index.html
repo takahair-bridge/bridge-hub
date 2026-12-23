@@ -21,7 +21,8 @@
 html,body{margin:0;height:100%;background:#F7F3EE;color:#3D2B1F;font-family:'Noto Serif JP',serif;-webkit-text-size-adjust:100%}
 button{font-family:inherit;color:inherit}
 .app{display:flex;flex-direction:column;height:100%;height:100dvh;max-width:560px;margin:0 auto;background:#F7F3EE;overflow:hidden}
-.hd{padding:calc(14px + env(safe-area-inset-top)) 20px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.two{flex:none;display:flex;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#3a2e2a}.two a,.two b{flex:1;text-align:center;font:500 17px/44px 'Cormorant Garamond','Noto Serif JP',serif;border-radius:22px;color:#eee3d8;text-decoration:none}.two b{background:#f9f6f2;color:#3a2e2a}.emb .two{display:none}   /* v1.2（2026-12-23）b・world map との行き来 */
+.hd{padding:14px 20px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .hd h1{margin:0;font-size:22px;font-weight:500;letter-spacing:.08em}
 .hd .sub{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.18em;color:#7A6A5A;margin-top:2px}
 .lang{display:flex;border:1px solid #C4A882;border-radius:999px;overflow:hidden;flex:none}
@@ -100,6 +101,7 @@ body.emb .card{min-height:168px}
 </head>
 <body>
 <div class="app">
+  <nav class="two" aria-label="Maps"><b aria-current="page">b・map</b><a href="../world/">b・world map</a></nav>
   <div class="hd">
     <div><h1>b・map</h1><div class="sub">KITAHAMA, AROUND bridge</div></div>
     <div class="lang" role="group" aria-label="Language"><button type="button" id="lj" aria-pressed="true">日本語</button><button type="button" id="le" aria-pressed="false">English</button></div>
@@ -136,7 +138,7 @@ body.emb .card{min-height:168px}
 (function () {
   'use strict';
   /* ── 設定（数字や URL は、ここだけ） ── */
-  var VER = 'b・map v1.1';
+  var VER = 'b・map v1.2';
   var GAS = 'https://script.google.com/macros/s/AKfycbzgRbG7mhJZx9x9UQs5PUyj-D6xZprBJsuB2rzcC_-B939P_4lxvSHUYr3OOWbA2kTnNw/exec';
   var BRIDGE = { lat: 34.6899583, lng: 135.5040051 };
   var HOME = { center: [135.5052, 34.6915], zoom: 15.1 };   // はじめの見え方（中之島と bridge が両方入る）   // 高麗橋2-5-10 オーバンビル2F（Googleマップのピン・12/10 に読んだ）

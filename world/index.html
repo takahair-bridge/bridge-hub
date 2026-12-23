@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>b・world map</title>
+<meta name="description" content="A map of where bridge's guests come from. Tap your country and see the towns our guests love. bridge hair salon, Kitahama, Osaka.">
+<meta name="robots" content="index, follow"><meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://hub.personalhairstylist.info/world/">
+<meta property="og:title" content="b・world map ｜ bridge hair salon">
+<meta property="og:description" content="Where our guests come from. お客様がどこから来てくださったかの地図です。">
+<meta property="og:type" content="website"><meta property="og:url" content="https://hub.personalhairstylist.info/world/">
+<meta property="og:image" content="https://hub.personalhairstylist.info/world/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="b・world map">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#3a2e2a">
+<!-- b・world map v1.0（2026-12-23 開発室）。保存は gas_58_world.gs。お店用は #k=（鍵）つきの住所でひらく。?src=test は送っても残らない -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+JP:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f9f6f2;--sea:#e3d8cc;--land:#fdfaf7;--line:#c7b5a4;--ink:#3a2e2a;--sub:#66554c;--brown:#7a6058}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Serif JP",serif;overflow-x:clip;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border-radius:22px;border:1px solid var(--line);background:#fff;padding:6px 16px}
+:focus-visible{outline:3px solid #2f6f8f;outline-offset:2px}[hidden]{display:none!important}.w{display:inline-block}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;align-items:center;background:var(--ink)}
+.top a,.top b{flex:1;text-align:center;color:#eee3d8;text-decoration:none;font:500 18px/44px "Cormorant Garamond","Noto Serif JP",serif;border-radius:22px}.top b{background:#f9f6f2;color:var(--ink)}
+small{display:block;font-size:11px;line-height:1.35;color:#89766b;font-weight:400}button small{color:inherit;opacity:.8}
+h1{font-size:clamp(23px,5.6vw,34px);line-height:1.3;font-weight:500;margin:0;text-align:center}
+.head{padding:14px 16px 10px;text-align:center}.head p{margin:6px 0 0;font-size:16px}.head #tag{margin:0 0 6px;text-wrap:balance;font:italic 500 19px/1.35 "Cormorant Garamond","Noto Serif JP",serif;color:var(--brown)}h1 small{font-size:12px;margin-top:2px}
+</style>
+<nav class="top" aria-label="Maps"><a href="../map/" id="toMap">b・map</a><b aria-current="page">b・world map</b></nav>
+<div class="head"><p id="tag">「A bridge between our salon and our guests.」</p><h1 id="ttl">Where are you from?<small>どちらからですか？</small></h1><p id="sub">Loading the map<small>地図を読みこんでいます</small></p></div>
+<style>
+.map{position:relative;background:var(--sea);height:min(52vh,560px);min-height:290px;flex:none;overflow:hidden}.map.world{min-height:240px;height:clamp(240px,64vw,min(56vh,560px))}
+#thx{white-space:pre-line}h1,.head p,.note,h2{word-break:auto-phrase;text-wrap:pretty}
+.map svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}.map svg:active{cursor:grabbing}.a{cursor:pointer}
+.map path{vector-effect:non-scaling-stroke}
+.a{fill:var(--land);stroke:var(--line);stroke-width:.7}.a.n{fill:#efe7de;stroke:#d9ccbf}.a:hover{filter:brightness(.95)}
+.a.s{stroke:var(--ink);stroke-width:2.2}
+.map .nb{fill:#8d7a6e}.map text .s{font-size:10px;fill:#89766b}.map .num{font:600 13px 'Noto Serif JP',serif;fill:#1d3b2b;stroke:none}.map text{font-size:13.5px;text-anchor:middle;pointer-events:none;fill:var(--ink);paint-order:stroke;stroke:#fdfaf7;stroke-width:3px;stroke-linejoin:round}
+.arc{fill:none;stroke:#9a7a35;stroke-width:1;opacity:.55;pointer-events:none}.pin{pointer-events:none}
+.drop{animation:d .6s cubic-bezier(.3,1.5,.5,1)}@keyframes d{from{translate:0 -60px;opacity:0}}
+.z{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}.z button{width:44px;padding:0;font-size:22px;border-radius:50%}
+#back{position:absolute;left:10px;top:10px}
+.panel{padding:14px 16px 28px;width:min(720px,100%);margin:0 auto}
+.panel input[type=text],.panel input[type=search]{width:100%;height:50px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 14px;font-size:17px}
+.list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.list button{font-size:16px;line-height:1.3;padding:6px 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{margin:0 0 10px;font-size:22px;font-weight:600;line-height:1.35}.card label{display:block;margin-top:12px;font-size:15px}
+.panel select{width:100%;height:50px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;font:inherit;color:inherit}
+.say{text-align:center;font-size:18px;margin:12px 0 0}.req{background:#eef6f0;border:1px solid #b9d8c3;border-radius:16px;padding:4px 14px 6px;margin-bottom:16px}.req h2{font-size:18px;margin:10px 0 0}.req .row:last-child{border:0}.yes{background:#a9d3b8;border-color:#7fb393}
+.panel>section+section{margin-top:14px}#rev p{margin:0}#rev{border-top:1px solid var(--line)}.lk{display:block;text-align:center;margin-top:12px;padding:9px;border:1px solid var(--brown);border-radius:14px;color:var(--ink);text-decoration:none;line-height:1.35}.rec{font-size:15px;color:#3f6b52}#recs{margin-top:14px;background:#eef6f0;border-color:#b9d8c3}#recs li{padding:10px 0;border-top:1px solid #cfe3d6}#recs ul{list-style:none;margin:0;padding:0}#recs p{margin:0;font-size:18px;line-height:1.45}#recs a{display:inline-block;padding:9px 0;color:#2f6146;font-size:15px}
+#err{color:#b3261e;margin:6px 0 0;font-size:15px}#err small{color:inherit}
+.go{background:var(--brown);color:#fff;border:0;width:100%;min-height:54px;border-radius:14px;margin-top:16px;font-size:18px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e4d9cd}.row i{width:16px;height:16px;border-radius:50%;flex:none}.row div{flex:1}.row b,.row span{display:block}.row small{font-size:12px;display:block}.row button{font-size:14px}
+#staff{margin-top:28px;text-align:center}#staff button{font-size:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}#foot{margin-top:28px}#foot a{color:inherit;display:inline-block;padding:10px}.note{color:var(--sub);font-size:14px;margin:12px 0 0}
+</style>
+<div class="map" id="map"><svg id="svg" role="img" aria-label="世界地図"><g id="g"><g id="gl"></g><g id="gt"></g><g id="gp"></g></g></svg><button id="back" hidden>← World map<small>世界にもどる</small></button><div class="z"><button id="zin" aria-label="大きく">＋</button><button id="zout" aria-label="小さく">−</button></div></div>
+<main class="panel">
+<section id="find"><input type="search" id="q" autocomplete="off"><p class="say" id="say" role="status" hidden></p><div id="recs" class="card" hidden></div><div class="list" id="list"></div></section>
+<section id="form" class="card" hidden><h2 id="place"></h2><label for="nick" id="lnick">Your nickname<small>ニックネーム</small></label><input type="text" id="nick" maxlength="20" autocomplete="off" required aria-describedby="err"><label for="rec">One thing you love in your town<small>あなたの街のおすすめを1つ（よければ）</small></label><input type="text" id="rec" maxlength="60" autocomplete="off"><div id="whenBox" hidden><label for="when">When did you visit?<small>いらした時期</small></label><select id="when"></select></div><p id="err" role="alert" hidden></p><button class="go" id="put"></button><p class="note" id="dt"></p></section>
+<section id="done" class="card" hidden><h2 id="thx"></h2><p id="thx2" style="margin:0"></p><button class="go" id="next"></button></section>
+<section id="join" class="card" hidden><h2>Been to bridge?<small>来てくださったことのある方へ</small></h2><button class="go" id="add" style="margin-top:0">Add your pin<small>ピンをリクエストする</small></button></section>
+<section id="rev" class="card" hidden><p>If you have a moment, would you leave a few words about your visit on Google, in your own language? It really helps other travelers find a salon they can trust.<small>Googleに母国語で一言残していただけませんか？</small></p><a class="lk" href="https://g.page/r/CcvL7xOaz7XDEBE/review">Write on Google<small>Googleに書く</small></a></section>
+<section id="shop" hidden></section>
+<div id="staff" hidden><button id="hold">Salon<small>お店の画面（長押し）</small></button></div>
+<p class="note" id="foot" style="text-align:center"><a href="https://hub.personalhairstylist.info/">bridge hair salon, Kitahama, Osaka</a></p>
+</main>
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),PIN='#a9d3b8',EDGE='#4b8063',TS='#cfe6d6',TC='#e0efe5',GAS='https://script.google.com/macros/s/AKfycbzgRbG7mhJZx9x9UQs5PUyj-D6xZprBJsuB2rzcC_-B939P_4lxvSHUYr3OOWbA2kTnNw/exec',
+TEST=new URLSearchParams(location.search).get('src')==='test',
+box1=(s,k,v)=>{try{return v===undefined?s().getItem(k):v===null?s().removeItem(k):s().setItem(k,v)}catch(e){return null}},ses=(k,v)=>box1(()=>sessionStorage,k,v),loc=(k,v)=>box1(()=>localStorage,k,v),
+FIT={JPN:[127,26,146,45.6],FRA:[-5,41.2,9.8,51.2],ESP:[-9.6,35.8,4.5,43.9],PRT:[-9.7,36.9,-6.1,42.2],NLD:[3.3,50.7,7.3,53.6],NOR:[4.5,57.8,31,71.2],RUS:[27,42,178,76],CAN:[-141,42,-53,72],NZL:[166.3,-47.4,178.7,-34.3],USA:[-125,24,-66,50],AUS:[113,-43.7,153.8,-10.5],CHL:[-76,-55.5,-67,-17.5],GBR:[-8.3,49.9,1.9,59.5],DNK:[8,54.5,15.2,57.8],ECU:[-81.2,-5,-75.1,1.5]};
+let WK=(location.hash.match(/^#k=([0-9a-f]{64})$/)||[])[1]||ses('wm_k')||'',admin=false,ready=false,sending=false,view=WK?'guest':'pub',add=false,pts=[],vis=[],groups=[],W,S,C=null,sel=null,pins=[],last=null,proj,path,k=1,busy=false;
+if(WK)ses('wm_k',WK);
+const api=(action,o={})=>fetch(GAS+'?'+new URLSearchParams({action,...o,...(TEST?{src:'test'}:{})})).then(r=>r.json()),
+later=()=>{try{return JSON.parse(loc('wm_q')||'[]')}catch(e){return[]}}, // お店で刺して、まだ送れていないもの
+flush=async()=>{for(const o of later()){try{const d=await api('wmAdd',{...o,wk:WK});if(d.result!=='ok'&&d.error!=='link')return;loc('wm_q',JSON.stringify(later().filter(x=>x.id!==o.id)))}catch(e){return}}},
+load=async()=>{ // 先に前回の写しを出し、届いたら入れかえる（写しに名前は残さない）
+ if(!WK){try{const a=JSON.parse(loc('wm_pub')||'null');if(a)take(a)}catch(e){}}
+ try{if(WK)await flush();const d=await api(WK?'wmList':'wmPublic',WK?{wk:WK}:{});
+  if(d.result!=='ok'){if(d.error==='key'){ses('wm_k',null);WK='';view='pub';history.replaceState(null,'',location.pathname+location.search);keyout=true;return load()}throw d}
+  take(d);if(!WK)loc('wm_pub',JSON.stringify({pins:d.pins,tips:d.tips}))}catch(e){console.warn('b・world map',e);if(!ready){ready=true;ui()}}},
+take=d=>{admin=!!d.admin;ready=true;
+ if(d.list){const q=later().map(o=>({...o,d:today()}));pins=d.list.concat(q.filter(o=>!d.list.some(p=>p.id===o.id)))}
+ else pins=d.pins.map((p,i)=>({id:'g'+i,c:p.c,n:p.n,num:p.k})).concat(d.tips.map((p,i)=>({id:'t'+i,c:p.c,n:p.n,rec:p.rec,num:0})));
+ if(!W)return;const s=sel,z=d3.zoomTransform(svg.node());if(last||s||busy){fill();return}draw();svg.call(zoom.transform,z);ui()};
+let keyout=false;
+const fill=()=>{ui();d3.selectAll('#gl path').style('fill',tint);marks();};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+fmt=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return(d?d+' ':'')+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+' '+y},
+cn=f=>[f.properties.ce,f.properties.cj],nm=f=>f.properties.n?[f.properties.l,f.properties.j!=f.properties.l&&f.properties.c!='JPN'?f.properties.j:'']:cn(f), // [大きい字, 小さい日本語]
+two=(el,t)=>{el.textContent=t[0];if(t[1]){const m=document.createElement('small');m.textContent=t[1];el.append(m)}return el},
+en=f=>(f.properties.n||f.properties.ce).replace(/ (Prefecture|Region)$/,'').replace(/^(Emirate|State|Province) of /,''),st=p=>p.n?S.find(f=>f.properties.c==p.c&&f.properties.n==p.n):W.find(f=>f.properties.c==p.c),shown=()=>pins.filter(p=>!p.wait),asking=()=>view=='guest'||add;
+const svg=d3.select('#svg'),g=d3.select('#g'),box=()=>{const r=$('map').getBoundingClientRect();return[r.width,r.height]};
+const zoom=d3.zoom().scaleExtent([1,40]).clickDistance(8).on('zoom',e=>{g.attr('transform',e.transform);k=e.transform.k;labels()});
+svg.call(zoom).on('dblclick.zoom',null);
+const main=f=>{ // いちばん大きいかたまり
+ if(f.geometry.type!='MultiPolygon')return f;let b=null,m=-1;for(const c of f.geometry.coordinates){const q={type:'Feature',properties:f.properties,geometry:{type:'Polygon',coordinates:c}},a=path.area(q);if(a>m){m=a;b=q}}return b||f};
+function setProj(){const[w,h]=box();svg.attr('viewBox',`0 0 ${w} ${h}`);
+ if(!C){proj=d3.geoNaturalEarth1().rotate([-150,0]).fitExtent([[6,6],[w-6,h-6]],{type:'MultiPoint',coordinates:[[-29,20],[-31,20],[150,74],[150,-54]]})}
+ else{const fs=S.filter(f=>f.properties.c==C);{const b=FIT[C];let geo;if(b)geo={type:'MultiPoint',coordinates:[[b[0],b[1]],[b[2],b[3]],[b[0],b[3]],[b[2],b[1]]]};
+  else{const p0=d3.geoPath(),a=fs.map(f=>[d3.geoCentroid(f),d3.geoArea(f)]).sort((x,y)=>y[1]-x[1]),tot=d3.sum(a,x=>x[1]),R=Math.sqrt(tot)*1.5+.05;const c=a[0][0];geo={type:'FeatureCollection',features:fs.filter(f=>d3.geoDistance(d3.geoCentroid(f),c)<R||f===fs[0]&&fs.length<2)}}
+  const lon=b?(b[0]+b[2])/2:d3.geoCentroid(geo)[0];proj=d3.geoMercator().rotate([-lon,0]).fitExtent([[18,18],[w-18,h-18]],geo)}}
+ path=d3.geoPath(proj)}
+function tint(f){const c=f.properties;const m=shown().filter(p=>p.c==c.c&&(!c.n||p.n==c.n)).pop();return!m?null:c.n?TS:TC}
+function draw(){$('map').classList.toggle('world',!C);setProj();svg.call(zoom.transform,d3.zoomIdentity);
+ const near=C?W.filter(f=>f.properties.c!=C):[],fs=C?S.filter(f=>f.properties.c==C):W;
+ const [w,h]=box();if(C)proj.clipExtent([[-3*w,-3*h],[4*w,4*h]]);
+ $('gl').innerHTML='';
+ d3.select('#gl').selectAll('path').data(vis=[...near,...fs]).join('path').attr('d',path).attr('class',f=>'a'+(near.includes(f)?' n':'')).style('fill',tint).each(f=>{const m=main(f);f.b=path.bounds(m);f.m=path.centroid(m)});
+ marks()}
+function marks(){pts=[];const by={};shown().filter(p=>!C||p.c==C&&p.n).forEach(p=>{const i=C?p.n:p.c;(by[i]??=[]).push(p)});
+ for(const i in by){const f=C?st(by[i][0]):W.find(f=>f.properties.c==i);if(!f||!f.b||!isFinite(f.m[0]))continue;let m=f.m;if(!C){const z=by[i].filter(p=>p.n),h=z.length&&st(z[z.length-1]),q=h&&path.centroid(main(h));if(q&&isFinite(q[0]))m=q}pts.push({f,x:m[0],y:m[1],n:by[i].reduce((a,p)=>a+(p.num??1),0),drop:by[i].some(p=>p.id===last)})}
+ const o=proj([135.5,34.69]);pts.osa=!C&&o;$('gp').innerHTML='';labels()}
+function cluster(){const g=[];for(const p of[...pts].sort((a,b)=>b.n-a.n)){const h=g.find(h=>Math.hypot(h.x-p.x,h.y-p.y)*k<17);if(h){h.n+=p.n;h.drop||=p.drop;h.many=true}else g.push({...p})}groups=g;
+ const o=pts.osa,q=[];if(o)g.forEach(a=>{const mx=(a.x+o[0])/2,my=Math.min(a.y,o[1])-Math.abs(a.x-o[0])*.16;q.push(`<path class="arc" d="M${a.x},${a.y}Q${mx},${my} ${o}"/>`)});
+ if(o)q.push(`<g class="pin" transform="translate(${o}) scale(${1/k})"><circle r="4" fill="#3a2e2a" stroke="#fff"/><text x="8" y="15" style="text-anchor:start;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600">bridge</text></g>`);
+ g.sort((a,b)=>a.y-b.y).forEach(a=>q.push(`<g class="pin" transform="translate(${a.x},${a.y}) scale(${1/k})"><g class="${a.drop?'drop':''}"><path d="M0 0C-3-7-11.5-11-11.5-20a11.5 11.5 0 0 1 23 0C11.5-11 3-7 0 0z" fill="${PIN}" stroke="${EDGE}" stroke-width="1.2"/>`+(a.n>1?`<text class="num" y="-15.5">${a.n}</text>`:`<circle cy="-20" r="3.6" fill="#fff" stroke="${EDGE}"/>`)+'</g></g>'));
+ const h=q.join('');if($('gp').dataset.h!==h||!$('gp').childNodes.length){$('gp').innerHTML=h;$('gp').dataset.h=h}
+ return g.map(a=>[a.x*k-13,a.y*k-34,a.x*k+13,a.y*k+2]).concat(o?[[o[0]*k-6,o[1]*k-6,o[0]*k+54,o[1]*k+18]]:[])}
+function labels(){if(!W)return;
+ const used=cluster(),o=[];vis.filter(f=>f.b&&isFinite(f.m[0])).sort((a,b)=>!!a.properties.n==!!b.properties.n?0:a.properties.n?-1:1||0).sort((a,b)=>(b.b[1][0]-b.b[0][0])-(a.b[1][0]-a.b[0][0])).forEach(f=>{const t=nm(f),wid=(x,z)=>[...x].reduce((n,c)=>n+(c>'\u2fff'?z:z*.54),0),w1=wid(t[0],13.5),w2=wid(t[1]||'',11.5),ww=(f.b[1][0]-f.b[0][0])*k,hh=(f.b[1][1]-f.b[0][1])*k,on=sel&&f===sel;if(!on&&(ww<w1*.9||hh<15)||!C&&f.properties.c=='GRL')return;const tw=t[1]&&(on||ww>=w2*.9&&hh>=32),wd=Math.max(w1,tw?w2:0),x=f.m[0]*k,y=f.m[1]*k,r=[x-wd/2,y-(tw?15:9),x+wd/2,y+(tw?17:9)];if(used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]))return;used.push(r);o.push([f,t,tw])});
+ d3.select('#gt').selectAll('text').data(o).join('text').attr('transform',d=>`translate(${d[0].m}) scale(${1/k})`).attr('class',d=>C&&!d[0].properties.n?'nb':'').each(function(d){this.innerHTML='<tspan x="0"></tspan><tspan x="0" class="s"></tspan>';const[a,b]=this.children;a.setAttribute('y',d[2]?-2:4);a.textContent=d[1][0];if(d[2]){b.setAttribute('y',12);b.textContent=d[1][1]}})}
+function to(b,max,cb){const[w,h]=box(),s=Math.min(max,.8*Math.min(w/(b[1][0]-b[0][0]),h/(b[1][1]-b[0][1]))),x=(b[0][0]+b[1][0])/2,y=(b[0][1]+b[1][1])/2,t=d3.zoomIdentity.translate(w/2,h/2).scale(Math.max(1,s)).translate(-x,-y);
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){svg.call(zoom.transform,t);cb&&cb();return}busy=true;svg.transition().duration(550).call(zoom.transform,t).on('end interrupt',()=>{busy=false;cb&&cb();cb=null})}
+function openC(c){last=null;const f=W.find(f=>f.properties.c==c);if(!f.b||!isFinite(f.b[0][0])){C=c;sel=null;$('q').value='';draw();return ui()}to(f.b,40,()=>{C=c;sel=null;$('q').value='';draw();ui()})}
+function pick(f){last=null;sel=f;if(view=='pub'){$('q').value=nm(f)[0];if(!add){const a=en(f),j=nm(f)[1]||nm(f)[0],cf=W.find(x=>x.properties.c==C),n=shown().some(p=>p.c==C&&p.n==f.properties.n),m=shown().some(p=>p.c==C);
+  const the=/^(United|Philippines|Netherlands|Bahamas|Maldives)/.test(cn(cf)[0])?'the ':'';two($('say'),n?['Guests from '+a+' have visited bridge.',j+'からも、来てくださっています。']:m?['Guests from '+the+cn(cf)[0]+' have visited bridge. Are you from '+a+'? Add your pin.',cn(cf)[1]+'から来てくださっています。'+j+'の方は、ピンをどうぞ。']:['No one from '+a+' yet. You could be the first.',j+'からは、まだこれからです。'])}}
+ mark();labels();ui();show(f);if(asking())$('form').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function show(f){ // 画面の外なら、そこまで動かす
+ if(!f.m||!isFinite(f.m[0]))return;const[w,h]=box(),t=d3.zoomTransform(svg.node()),[x,y]=t.apply(f.m);if(x>20&&x<w-20&&y>20&&y<h-20)return;svg.transition().duration(500).call(zoom.translateTo,f.m[0],f.m[1])}
+function tips(){const r=$('recs'),a=view=='pub'&&!add&&!last&&C?shown().filter(p=>p.rec&&p.c==C&&(!sel||p.n==sel.properties.n)):[];r.hidden=!a.length;if(!a.length)return;r.replaceChildren(two(document.createElement('h2'),sel?['Guests’ favourites in '+en(sel),'この街のおすすめ']:['Guests’ favourites','この国から来た方のおすすめ']));
+ const u=document.createElement('ul');for(const p of a){const f=st(p),l=document.createElement('li'),q=document.createElement('p'),m=document.createElement('a');q.textContent='♡ '+p.rec;m.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.rec+', '+en(f)+', '+cn(f)[0]);m.target='_blank';m.rel='noopener';two(m,['See on Google Maps'+(sel?'':' · '+en(f)),'地図で見る']);l.append(q,m);u.append(l)}r.append(u)}
+const mark=()=>{const q=d3.selectAll('#gl path').classed('s',x=>x===sel);if(sel)q.filter(x=>x===sel).raise()};
+svg.on('click',e=>{if(!W||busy||e.defaultPrevented)return;const p=d3.pointer(e,g.node());
+ const hit=groups.map(a=>[Math.hypot(a.x-p[0],a.y-20/k-p[1])*k,a]).filter(a=>a[0]<17).sort((a,b)=>a[0]-b[0])[0]; // ピンの頭を押したとき
+ let f=hit?hit[1].f:e.target.__data__;if(f&&f[0])f=f[0];
+ if(hit&&hit[1].many&&!C){const a=hit[1];if(k<9){to([[a.x-1,a.y-1],[a.x+1,a.y+1]],k<5?7:16);return}}
+ if(!f||!f.properties){f=null;let m=26/k;for(const x of vis){if(!x.b||!isFinite(x.m[0])||C&&!x.properties.n)continue;const d=Math.hypot(Math.max(x.b[0][0]-p[0],0,p[0]-x.b[1][0]),Math.max(x.b[0][1]-p[1],0,p[1]-x.b[1][1]));if(d<m){m=d;f=x}}}
+ if(!f)return;if(C)return f.properties.n?pick(f):openC(f.properties.c);
+ const big=Math.max(f.b[1][0]-f.b[0][0],f.b[1][1]-f.b[0][1])*k;
+ if(!hit&&big<34&&k<5){to([[p[0]-1,p[1]-1],[p[0]+1,p[1]+1]],7);return}
+ openC(f.properties.c)});
+const U={guest:[['Where are you from?','どちらからですか？'],['Tap your country.','国を押すと、大きくなります。']],shop:[['Our guests','つながりの地図'],['Only seen inside the salon.','お店の中だけの画面です。']],pub:[['Where our guests come from','お客様の街'],['Tap your country.','国を押すと、大きくなります。']]};
+function ui(){$('tag').hidden=view!='pub'||!!C||add||!!last;$('staff').hidden=!WK;$('foot').hidden=!!WK;two($('hold'),view=='shop'?['Guest screen','お客様の画面へ']:['Salon'+(admin&&pins.some(p=>p.wait)?' ・ '+pins.filter(p=>p.wait).length:''),'お店の画面（長押し）']);
+ const cf=C&&W.find(f=>f.properties.c==C),g=asking();two($('ttl'),cf?cn(cf):U[add?'guest':view][0]);two($('sub'),g&&C?['Tap your state or region.','州や県を押してください。']:view=='pub'&&!add&&C?['Tap a pin to see what guests love there.','ピンを押すと、その街のおすすめが見えます。']:U[add?'guest':view][1]);
+ if(keyout&&view=='pub'&&!C&&!add)two($('sub'),['This salon link has expired.','お店用の住所の期限が切れています。']);$('back').hidden=!C;$('find').hidden=view=='shop'||!!last||!!sel&&view=='guest';$('form').hidden=!g||!sel;$('list').hidden=!!sel;$('say').hidden=!sel||g;$('rev').hidden=view!='pub'||add&&!last;$('done').hidden=!last;$('shop').hidden=view!='shop'||!!last;$('join').hidden=view!='pub'||add||!!last;$('whenBox').hidden=!add;
+ $('q').placeholder=C?'Search your region ／ 州や県':'Search your country ／ 国名';$('q').setAttribute('aria-label',$('q').placeholder);
+ if(sel){const a=nm(sel),b=cn(sel);two($('place'),[a[0]+', '+b[0],b[1]+(a[1]?'・'+a[1]:'')]);$('dt').hidden=add;$('dt').textContent=fmt(today());two($('put'),add?['Send my pin','リクエストを送る']:['Place my pin','ピンを刺す']);two($('lnick'),add?['Your name or nickname, so we can remember you','お名前かニックネーム']:['Your nickname','ニックネーム'])}
+ if(last){const p=sent,a=nm(st(p));a[2]=en(st(p));two($('thx'),['Thank you, '+p.nick+'.',p.nick+'さん、ありがとうございます。']);two($('thx2'),p.wait?['Your pin will appear once we have seen it.','確かめたあと、地図に出ます。']:[a[2]+' and Osaka are now connected.',(a[1]||a[0])+'と大阪が、つながりました。']);two($('next'),p.wait?['Back to the map','地図にもどる']:['Next guest','次の方へ'])}
+ tips();if(view=='shop')rows();else list()}
+function list(){const v=$('q').value.trim().toLowerCase(),fs=(C?S.filter(f=>f.properties.c==C):W).filter(f=>C&&!v||v&&(C?[f.properties.n,f.properties.j,f.properties.l]:[f.properties.ce,f.properties.cj]).some(s=>s&&s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(v.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))).sort((a,b)=>{const e=f=>v&&nm(f).concat(cn(f)).some(t=>t&&t.toLowerCase()==v)?0:1;return e(a)-e(b)||(C?a.properties.n:a.properties.ce).localeCompare(C?b.properties.n:b.properties.ce,'en')});
+ $('list').replaceChildren(...fs.slice(0,120).map(f=>{const b=document.createElement('button');two(b,nm(f));b.onclick=()=>C?pick(f):openC(f.properties.c);return b}))}
+function row(p,bs){const f=st(p);if(!f)return'';const x=nm(f),y=cn(f),d=document.createElement('div');d.className='row';d.innerHTML='<div><b></b><span></span><small></small></div>';d.querySelector('b').textContent=(p.nick||'Guest')+(p.wait&&!p.d?'':'');d.querySelector('span').textContent=p.n?x[0]+', '+y[0]:y[0]+' (country only)';d.querySelector('small').textContent=y[1]+(p.n?x[1]?'・'+x[1]:'':'（国だけ）')+(p.d?'　'+fmt(p.d):'');if(p.rec){const e=document.createElement('div');e.className='rec';e.textContent='♡ '+p.rec;d.firstChild.append(e)}for(const[t,cl,fn]of bs){const b=two(document.createElement('button'),t);b.className=cl;b.onclick=async()=>{b.disabled=true;let r=null;try{r=await api('wmSet',{wk:WK,id:p.id,do:fn})}catch(e){}if(!r||r.result!=='ok'){two(b,['Try again','もう一度']);b.disabled=false;return}if(fn=='ok')delete p.wait;else pins=pins.filter(q=>q!==p);draw();ui()};d.append(b)}return d}
+function rows(){const r=$('shop'),wait=pins.filter(p=>p.wait),a=shown().filter(p=>(!C||p.c==C)&&(!sel||p.n==sel.properties.n)).slice().reverse();r.replaceChildren();
+ if(wait.length&&!C){const d=document.createElement('div');d.className='req';const h=two(document.createElement('h2'),['Requests from the website','HPから届いたリクエスト']);d.append(h,...wait.map(p=>row(p,[[['Add','のせる'],'yes','ok'],[['Skip','のせない'],'','no']])));r.append(d)}
+ if(!a.length){r.append(two(document.createElement('p'),ready?['No pins here yet.','まだピンがありません。']:['Loading…','読みこんでいます']));return}
+ r.append(...a.map(p=>row(p,admin?[[['Remove','消す'],'','del']]:[])))}
+const home=()=>{C=null;sel=null;draw();ui()};
+$('back').onclick=()=>{last=null;$('q').value='';home()};$('add').onclick=()=>{add=true;$('nick').value=$('rec').value='';ui();if(sel)$('form').scrollIntoView({block:'nearest',behavior:'smooth'});else scrollTo(0,0)};{const n=new Date(),o=[];for(let i=0,y=n.getFullYear(),m=n.getMonth()+1;y*100+m>=202207;i++){o.push(`<option value="${y}-${String(m).padStart(2,'0')}">${fmt(y+'-'+m)}</option>`);if(!--m){m=12;y--}}$('when').innerHTML=o.join('')};$('next').onclick=()=>{last=null;add=false;$('nick').value=$('rec').value='';$('q').value='';home();scrollTo(0,0)};
+$('q').oninput=()=>{if(sel){sel=null;mark();labels();ui()}list()};$('nick').oninput=$('rec').oninput=()=>{$('err').hidden=true};
+const bad=t=>{two($('err'),t);$('err').hidden=false};
+$('put').onclick=async()=>{if(sending)return;const nick=$('nick').value.trim(),rec=$('rec').value.trim();if(!nick){bad(['Please write a nickname.','ニックネームを書いてください。']);$('nick').focus();return}
+ if(/https?:|www\.|@|\.(com|jp|net)\b|\d{10}|\d{2,4}-\d{2,4}-\d{3,4}/i.test(nick+' '+rec)){bad(['Please leave out links, e-mail addresses and phone numbers.','リンク・メール・電話番号は書けません。']);return}
+ const f=sel,o={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),c:f.properties.c,n:f.properties.n,j:cn(f)[1]+'・'+(f.properties.j||f.properties.n),nick,rec};
+ if(add){sending=true;$('put').disabled=true;two($('put'),['Sending…','送っています']);let d=null;try{d=await api('wmRequest',{...o,when:$('when').value})}catch(e){}sending=false;$('put').disabled=false;two($('put'),['Send my pin','リクエストを送る']);
+  if(!d||d.result!=='ok'){bad(d&&d.error=='full'?['We have received many pins today. Please try again tomorrow.','今日はたくさん届いています。明日もう一度お願いします。']:d&&d.error=='link'?['Please leave out links, e-mail addresses and phone numbers.','リンク・メール・電話番号は書けません。']:['It could not be sent. Please try again in a moment.','送れませんでした。少しおいて、もう一度お願いします。']);return}
+  sent={...o,wait:true}}
+ else{if(!TEST)loc('wm_q',JSON.stringify(later().concat(o)));sent={...o,d:today()};pins.push(sent);flush()}
+ last=o.id;C=null;sel=null;draw();ui();scrollTo(0,0)};
+let sent=null;
+const go=v=>{view=v;add=false;last=null;$('q').value='';home();scrollTo(0,0);if(v=='shop')load()};
+{let t=0;const h=$('hold'),on=e=>{if(view=='shop')return;clearTimeout(t);t=setTimeout(()=>{t=0;go('shop')},800)},off=()=>{clearTimeout(t)};h.addEventListener('pointerdown',on);for(const x of['pointerup','pointerleave','pointercancel'])h.addEventListener(x,off);h.addEventListener('contextmenu',e=>e.preventDefault());let was='';h.addEventListener('pointerdown',()=>was=view);h.onclick=()=>{if(view=='shop'&&was=='shop')go('guest')};h.onkeydown=e=>{if(e.key=='Enter'&&view!='shop')go('shop')}}
+if(!/^ja/i.test(navigator.language||''))$('toMap').href='../map/?lang=en';
+$('zin').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,2);$('zout').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,.5);
+let rw=0;const ro=new ResizeObserver(()=>{const w=box()[0];if(W&&w!==rw){rw=w;const s=sel;draw();if(s)d3.selectAll('#gl path').classed('s',x=>x===s)}});ro.observe($('map'));
+Promise.all(['world.json','states.json'].map(u=>fetch(u).then(r=>r.json()))).then(([w,s])=>{const F=t=>topojson.feature(t,Object.values(t.objects)[0]).features;S=F(s).map(f=>f.geometry?f:{...f,geometry:{type:'Polygon',coordinates:[[[12.446,41.9],[12.446,41.907],[12.458,41.907],[12.458,41.9],[12.446,41.9]]]}});W=F(w).map(f=>f.geometry?f:{...f,geometry:{type:'MultiPolygon',coordinates:S.filter(x=>x.properties.c==f.properties.c).flatMap(x=>x.geometry.type=='Polygon'?[x.geometry.coordinates]:x.geometry.coordinates)}}).filter(f=>f.geometry.coordinates.length);rw=box()[0];draw();ui();window.__t={W,S};load();if(keyout)0}).catch(e=>{console.error(e);two($('sub'),['The map could not load. Please open it again.','地図を読みこめませんでした。もう一度ひらいてください。'])});
+}</script></body></html>

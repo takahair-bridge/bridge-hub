@@ -1,0 +1,3 @@
+Map shapes: Natural Earth (public domain) https://www.naturalearthdata.com/
+Some place names: Unicode CLDR, (c) Unicode, Inc., Unicode License v3 https://www.unicode.org/license.txt
+d3 (ISC), topojson-client (ISC): see the LICENSE files in this folder.
