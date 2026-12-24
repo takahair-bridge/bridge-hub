@@ -293,6 +293,17 @@ footer{background:var(--footer);border-top:1px solid var(--line);padding:clamp(3
 .abroad-b2{ border:1px solid var(--line); color:var(--ink2); background:#fff; }
 @media(max-width:600px){ .abroad-t{ font-size:18px; } .abroad-b1,.abroad-b2{ width:100%; } }
 </style>
+<style>
+/* 2026-12-24 */
+.facts{margin-top:30px;opacity:0;animation:fadeUp .8s .95s ease forwards;font-family:'Noto Serif JP',serif;font-weight:300;font-size:12.5px;line-height:1.9;letter-spacing:.06em;color:var(--ink2)}
+.facts p{margin:0;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 10px}.facts .fx-en{gap:0 5px}.facts span{white-space:nowrap}.facts i{width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.7}
+.facts .fx-en{font-family:'Cormorant Garamond',serif;font-size:15px;letter-spacing:.01em;line-height:1.7}
+.opening{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:0}.opening-inner{margin:auto 0}.scroll-hint{position:relative;width:100vw;margin-top:34px;flex-shrink:0}
+.fv{padding-top:44px;padding-bottom:44px}
+.diag-lead{margin-bottom:12px}.diag-lead span{display:inline-block}
+.diag-en{font-family:'Cormorant Garamond',serif;font-size:16px;line-height:1.55;color:rgba(255,255,255,.82);max-width:480px;margin:0 0 28px}.diag-en a{color:#fff}
+@media(max-width:768px){.floating-buttons{transition:opacity .3s,visibility .3s}.floating-buttons.rest{opacity:0;visibility:hidden}.opening{padding-top:78px}.fv{padding-top:40px;padding-bottom:40px}.diag-lead{margin-bottom:10px}}
+</style>
 </head>
 <body>
 
@@ -348,6 +359,11 @@ footer{background:var(--footer);border-top:1px solid var(--line);padding:clamp(3
       <a class="btn-p" href="https://lin.ee/KR1qGTc" target="_blank">ご予約・無料相談 &nbsp;/&nbsp; LINE</a>
       <a class="btn-g" href="https://ig.me/m/takahair_bridge" target="_blank" rel="noopener">Instagram DM</a>
     </div>
+    <div class="facts">
+      <p><span>完全予約制</span><i></i><span>マンツーマンサロン</span><i></i><span>1日5名まで</span></p>
+      <p class="fx-en"><span>A one-on-one hair salon in Kitahama, Osaka.</span> <span>English OK.</span></p>
+      <p><span>Google ★ 5.0</span><i></i><span>美容師歴 23年以上</span><i></i><span>うちNY 7年</span></p>
+    </div>
   </div>
 
   <!-- SCROLL IDENTITY MARQUEE -->
@@ -377,16 +393,40 @@ footer{background:var(--footer);border-top:1px solid var(--line);padding:clamp(3
   </div>
 </section>
 
+<!-- FIRST VISIT -->
+<section class="s fv" id="first">
+  <div class="ey"><span class="ey-t">First visit</span></div>
+  <div class="exp-grid">
+    <a class="e-card" href="https://takahair-bridge.github.io/bridge-menu/" target="_blank" rel="noopener">
+      <div class="e-left"><span class="e-label">Menu</span><span class="e-title">メニュー・料金</span></div>
+      <span class="e-arrow">→</span>
+    </a>
+    <a class="e-card" href="https://takahair-bridge.github.io/bridge-place/" target="_blank" rel="noopener">
+      <div class="e-left"><span class="e-label">Place</span><span class="e-title">場所・アクセス</span></div>
+      <span class="e-arrow">→</span>
+    </a>
+    <a class="e-card" href="https://g.page/r/CcvL7xOaz7XDEBE" target="_blank" rel="noopener" data-track="google">
+      <div class="e-left"><span class="e-label">Client Voice</span><span class="e-title">お客様の声を読む</span></div>
+      <span class="e-arrow">→</span>
+    </a>
+    <a class="e-card" href="https://takahair-bridge.github.io/bridge-profile/" target="_blank" rel="noopener">
+      <div class="e-left"><span class="e-label">Profile</span><span class="e-title">担当する人</span></div>
+      <span class="e-arrow">→</span>
+    </a>
+  </div>
+</section>
+
 <!-- FOR VISITORS FROM ABROAD -->
 <div class="abroad">
   <div class="abroad-in">
     <span class="abroad-lb">Visiting or living in Japan?</span>
-    <p class="abroad-t">Everything below is in Japanese.<br>Here is the English way in.</p>
+    <p class="abroad-t">This page is mostly in Japanese.<br>Here is the English way in.</p>
     <div class="abroad-btns">
       <a class="abroad-b1" href="https://takahair-bridge.github.io/bridge-oversea/#book" target="_blank" rel="noopener">Book &nbsp;&rarr;</a>
       <a class="abroad-b2" href="https://takahair-bridge.github.io/hair-in-japan/" target="_blank" rel="noopener">Hair, in Japan</a>
       <a class="abroad-b2" href="https://takahair-bridge.github.io/bridge-oversea/" target="_blank" rel="noopener">Menu &amp; prices</a>
       <a class="abroad-b2" href="https://takahair-bridge.github.io/bridge-diagnosis/hair-history.html?lang=en&amp;src=hub" target="_blank" rel="noopener">Hair History</a>
+      <a class="abroad-b2" href="https://hub.personalhairstylist.info/world/">Where our guests come from</a>
     </div>
   </div>
 </div>
@@ -442,12 +482,6 @@ footer{background:var(--footer);border-top:1px solid var(--line);padding:clamp(3
 <!-- RESERVATION -->
 <section class="s r" id="reservation">
   <div class="ey"><span class="ey-t">Reservation</span></div>
-  <p style="font-family:'Noto Serif JP',serif;font-weight:200;font-size:.88rem;color:var(--muted);letter-spacing:.08em;margin-bottom:12px;max-width:380px;">
-    はじめての方はまず無料診断から。<br>ご予約はそのままLINEへ。
-  </p>
-  <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:300;font-size:.82rem;color:var(--muted);letter-spacing:.06em;margin-bottom:36px;max-width:420px;opacity:.75;">
-    Bookings open via Instagram — a simple hello is enough to begin.
-  </p>
   <div class="res-grid">
     <a class="res-btn" href="https://lin.ee/KR1qGTc" target="_blank">
       <span class="rb-l">ご予約・無料相談</span>
@@ -478,7 +512,8 @@ footer{background:var(--footer);border-top:1px solid var(--line);padding:clamp(3
 <div class="diag-wrap r" id="diagnosis">
   <div class="diag-inner">
     <div class="ey"><span class="ey-t">Free Diagnosis</span></div>
-    <p class="diag-lead">あなたの美容院との関係をもっとよくするための、<br>3つの無料診断と、ひとつの遊び。</p>
+    <p class="diag-lead"><span>はじめての方は、ぜひお試しください。</span><br><span>美容院の時間が楽しくなる、</span><span>3つの診断と、ひとつの遊びです。</span><br><span>無料で、すぐにできます。</span></p>
+    <p class="diag-en">New here? Give these a try &mdash; free, and only a few minutes. The three quizzes are in Japanese; in English, start with <a href="https://takahair-bridge.github.io/hair-in-japan/" target="_blank" rel="noopener">Hair, in Japan</a> or <a href="https://takahair-bridge.github.io/bridge-diagnosis/hair-history.html?lang=en&amp;src=hub" target="_blank" rel="noopener">Hair History</a>.</p>
     <div class="diag-steps">
       <a class="d-step" href="https://takahair-bridge.github.io/bridge-diagnosis/index.html" target="_blank">
         <span class="d-num">01</span>
@@ -512,28 +547,28 @@ footer{background:var(--footer);border-top:1px solid var(--line);padding:clamp(3
 <section class="s r" id="menu">
   <div class="ey"><span class="ey-t">Explore</span></div>
   <div class="exp-grid">
+    <a class="e-card" href="https://hub.personalhairstylist.info/map/">
+      <div class="e-left"><span class="e-label">b・map</span><span class="e-title">北浜のおすすめ</span></div>
+      <span class="e-arrow">→</span>
+    </a>
+    <a class="e-card" href="https://hub.personalhairstylist.info/world/">
+      <div class="e-left"><span class="e-label">b・world map</span><span class="e-title">お客様の街</span></div>
+      <span class="e-arrow">→</span>
+    </a>
     <a class="e-card" href="https://takahair-bridge.github.io/bridge-Products/" id="product">
       <div class="e-left"><span class="e-label">Product</span><span class="e-title">おすすめサロン専売品</span></div>
-      <span class="e-arrow">→</span>
-    </a>
-    <a class="e-card" href="https://g.page/r/CcvL7xOaz7XDEBE" target="_blank" rel="noopener" data-track="google">
-      <div class="e-left"><span class="e-label">Client Voice</span><span class="e-title">お客様の声を読む</span></div>
-      <span class="e-arrow">→</span>
-    </a>
-    <a class="e-card" href="https://takahair-bridge.github.io/bridge-menu/">
-      <div class="e-left"><span class="e-label">Menu</span><span class="e-title">メニュー・料金</span></div>
-      <span class="e-arrow">→</span>
-    </a>
-    <a class="e-card" href="https://takahair-bridge.github.io/bridge-place/">
-      <div class="e-left"><span class="e-label">Place</span><span class="e-title">場所・アクセス</span></div>
       <span class="e-arrow">→</span>
     </a>
     <a class="e-card" href="https://www.instagram.com/takahair_bridge/reels/" target="_blank" id="review">
       <div class="e-left"><span class="e-label">Instagram</span><span class="e-title">仕上がりを見る</span></div>
       <span class="e-arrow">→</span>
     </a>
+    <a class="e-card" href="https://takahair-bridge.github.io/bridge-FAQ/">
+      <div class="e-left"><span class="e-label">FAQ</span><span class="e-title">よくある質問</span></div>
+      <span class="e-arrow">→</span>
+    </a>
     <a class="e-card" href="https://g.page/r/CcvL7xOaz7XDEBE/review" target="_blank" id="profile">
-      <div class="e-left"><span class="e-label">Google Review</span><span class="e-title">★ 5.0（53件）<br>クチコミを書く</span></div>
+      <div class="e-left"><span class="e-label">Google Review</span><span class="e-title">クチコミを書く</span></div>
       <span class="e-arrow">→</span>
     </a>
   </div>
@@ -675,5 +710,11 @@ function closeMobNav(){if(burger){burger.classList.remove("open");mobNav.classLi
 })();
 </script>
 
+<script>
+/* 2026-12-24 最初の画面にLINE・Instagramのボタンが見えている間は、右下の丸いボタンを休ませる（スマホだけ・文字に重ならないように） */
+(function(){var f=document.querySelector('.floating-buttons'),a=[document.querySelector('.open-cta'),document.querySelector('.facts')],v=[0,0];
+if(!f||!a[0]||!a[1]||!('IntersectionObserver' in window))return;
+var o=new IntersectionObserver(function(es){es.forEach(function(e){v[a.indexOf(e.target)]=e.isIntersecting?1:0});f.classList.toggle('rest',!!(v[0]||v[1]))});a.forEach(function(x){o.observe(x)})})();
+</script>
 </body>
 </html>
