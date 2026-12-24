@@ -1,3 +1,6 @@
 Map shapes: Natural Earth (public domain) https://www.naturalearthdata.com/
 Some place names: Unicode CLDR, (c) Unicode, Inc., Unicode License v3 https://www.unicode.org/license.txt
 d3 (ISC), topojson-client (ISC): see the LICENSE files in this folder.
+
+Municipal boundaries (Kanto, Kansai): 国土交通省「国土数値情報（行政区域データ・2021年1月1日）」 https://nlftp.mlit.go.jp/ksj/ を加工して作成（加工：スマートニュース メディア研究所、bridge）
+Romanized names: Geolonia 住所データ (CC BY 4.0) https://geolonia.github.io/japanese-addresses/ を加工
