@@ -22,6 +22,7 @@ html,body{margin:0;height:100%;background:#F7F3EE;color:#3D2B1F;font-family:'Not
 button{font-family:inherit;color:inherit}
 .app{display:flex;flex-direction:column;height:100%;height:100dvh;max-width:560px;margin:0 auto;background:#F7F3EE;overflow:hidden}
 .two{flex:none;display:flex;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#3a2e2a}.two a,.two b{flex:1;text-align:center;font:500 17px/44px 'Cormorant Garamond','Noto Serif JP',serif;border-radius:22px;color:#eee3d8;text-decoration:none}.two b{background:#f9f6f2;color:#3a2e2a}.emb .two{display:none}   /* v1.2（2026-12-23）b・world map との行き来 */
+#bk{flex:none;width:44px;height:44px;padding:0;border:1px solid rgba(238,227,216,.45);border-radius:50%;background:transparent;color:#eee3d8;font:400 24px/40px 'Cormorant Garamond',serif;cursor:pointer;-webkit-tap-highlight-color:transparent}#bkhint{margin:0;padding:8px 14px;background:#3a2e2a;color:#eee3d8;font-size:13px;line-height:1.6;text-align:center}#bk[hidden],#bkhint[hidden]{display:none}   /* v1.3（2026-12-25）アプリからひらいたときの「‹」 */
 .hd{padding:14px 20px 10px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .hd h1{margin:0;font-size:22px;font-weight:500;letter-spacing:.08em}
 .hd .sub{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.18em;color:#7A6A5A;margin-top:2px}
@@ -101,7 +102,8 @@ body.emb .card{min-height:168px}
 </head>
 <body>
 <div class="app">
-  <nav class="two" aria-label="Maps"><b aria-current="page">b・map</b><a href="../world/">b・world map</a></nav>
+  <nav class="two" aria-label="Maps"><button type="button" id="bk" hidden aria-label="もどる（この画面を閉じる）">‹</button><b aria-current="page">b・map</b><a href="../world/">b・world map</a></nav>
+  <p id="bkhint" hidden role="status">この画面（タブ）を閉じると、もとの画面に戻ります。</p>
   <div class="hd">
     <div><h1>b・map</h1><div class="sub">KITAHAMA, AROUND bridge</div></div>
     <div class="lang" role="group" aria-label="Language"><button type="button" id="lj" aria-pressed="true">日本語</button><button type="button" id="le" aria-pressed="false">English</button></div>
@@ -138,7 +140,7 @@ body.emb .card{min-height:168px}
 (function () {
   'use strict';
   /* ── 設定（数字や URL は、ここだけ） ── */
-  var VER = 'b・map v1.2';
+  var VER = 'b・map v1.3';
   var GAS = 'https://script.google.com/macros/s/AKfycbzgRbG7mhJZx9x9UQs5PUyj-D6xZprBJsuB2rzcC_-B939P_4lxvSHUYr3OOWbA2kTnNw/exec';
   var BRIDGE = { lat: 34.6899583, lng: 135.5040051 };
   var HOME = { center: [135.5052, 34.6915], zoom: 15.1 };   // はじめの見え方（中之島と bridge が両方入る）   // 高麗橋2-5-10 オーバンビル2F（Googleマップのピン・12/10 に読んだ）
@@ -427,6 +429,27 @@ body.emb .card{min-height:168px}
   drawAll(); load();
   if (S.sel !== 'bridge') pick(S.sel, true);
   window.__bmap = { map: map, S: S, ver: VER };
+})();
+</script>
+<script>
+/* ★ アプリ（bridge app）の営業中のボタンからひらいたときだけ、左上に「‹」を出す。押すと、この画面を閉じてアプリに戻る。
+   印は ?from=app。地図どうしを行き来しても消えないように、この画面（タブ）の間だけ覚える。お客様がふつうにひらいたときは出ない。 */
+(function () {
+  try {
+    var on = new URLSearchParams(location.search).get('from') === 'app';
+    try { if (on) sessionStorage.setItem('bm_from', 'app'); else on = sessionStorage.getItem('bm_from') === 'app'; } catch (e) {}
+    if (!on || window.parent !== window) return;
+    var b = document.getElementById('bk'), h = document.getElementById('bkhint'); if (!b) return;
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      try { window.close(); } catch (e) {}
+      setTimeout(function () { if (h) h.hidden = false; }, 450);   // 閉じられないブラウザのときだけ、戻り方を1行出す
+    });
+    /* 地図どうしの行き来で履歴を増やさない（増えると、この画面を閉じられなくなるブラウザがある） */
+    Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Maps"] a'), function (a) {
+      a.addEventListener('click', function (ev) { try { ev.preventDefault(); location.replace(a.href); } catch (e) { location.href = a.href; } });
+    });
+  } catch (e) {}
 })();
 </script>
 </body>
