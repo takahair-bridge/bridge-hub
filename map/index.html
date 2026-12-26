@@ -48,7 +48,7 @@ button{font-family:inherit;color:inherit}
 .pin svg{width:16px;height:16px}
 .brtag{pointer-events:none}.brtag span{display:inline-block;margin-left:24px;background:#3D2B1F;color:#F7F0E6;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.14em;padding:3px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(61,43,31,.25)}
 /* カード */
-.card{flex:none;min-height:212px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;background:#fff}
+.card{flex:none;min-height:212px;padding:14px 20px 6px;display:flex;flex-direction:column;gap:8px;background:#fff}
 .card .top{display:flex;align-items:center;gap:8px;min-height:22px}
 .card .cd{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
 .card .ck{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.16em;color:#6B5B4B}
@@ -98,6 +98,12 @@ body.emb .hd,body.emb #addbtn,body.emb .card .sh,body.emb #count{display:none}  
 body.emb .mapwrap{min-height:260px}
 body.emb .cats{padding-top:10px}
 body.emb .card{min-height:168px}
+/* v1.4（2026-12-26）いちばん下に、小さく店名だけ（宣伝の文・予約のボタンは置かない） */
+.nm{flex:none;text-align:center;background:#fff;padding:0 16px calc(4px + env(safe-area-inset-bottom))}
+.nm a{display:inline-block;padding:14px 10px;font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.12em;color:#6B5B4B;text-decoration:none}
+.nm[hidden]{display:none}
+/* v1.4 背の低い画面（iPhone SE など）：下のカードが切れて押せなかったので、画面ごと上下に動くように */
+@media (max-height:760px){.app{overflow-y:auto;-webkit-overflow-scrolling:touch}.mapwrap{flex:none;height:46vh;height:46dvh;min-height:250px}}
 </style>
 </head>
 <body>
@@ -131,6 +137,7 @@ body.emb .card{min-height:168px}
     </div>
   </div>
   <div class="card" id="card" aria-live="polite"></div>
+  <div class="nm"><a href="https://hub.personalhairstylist.info/">bridge hair salon, Kitahama</a></div>
 </div>
 <div class="test" id="testmark" hidden></div>
 <script src="lib/maplibre-gl.js"></script>
@@ -140,7 +147,7 @@ body.emb .card{min-height:168px}
 (function () {
   'use strict';
   /* ── 設定（数字や URL は、ここだけ） ── */
-  var VER = 'b・map v1.3';
+  var VER = 'b・map v1.4';
   var GAS = 'https://script.google.com/macros/s/AKfycbzgRbG7mhJZx9x9UQs5PUyj-D6xZprBJsuB2rzcC_-B939P_4lxvSHUYr3OOWbA2kTnNw/exec';
   var BRIDGE = { lat: 34.6899583, lng: 135.5040051 };
   var HOME = { center: [135.5052, 34.6915], zoom: 15.1 };   // はじめの見え方（中之島と bridge が両方入る）   // 高麗橋2-5-10 オーバンビル2F（Googleマップのピン・12/10 に読んだ）
@@ -148,6 +155,7 @@ body.emb .card{min-height:168px}
   var GEO = 'https://msearch.gsi.go.jp/address-search/AddressSearch?q=';   // 国土地理院の住所検索
   var Q = new URLSearchParams(location.search);
   var TEST = Q.get('src') === 'test';
+  if (window.parent !== window) { var nm0 = document.querySelector('.nm'); if (nm0) nm0.hidden = true; }   // v1.4 アプリの中では店名の行を出さない
   var EMB = Q.get('embed') === 'app' && window.parent !== window;   // ★ v1.1 アプリの中（iframe）のときだけ
   var APP_ORIGIN = /^https:\/\/bridge-app-d9c47(--[a-z0-9-]+)?\.(web\.app|firebaseapp\.com)$/;   // ★ v1.1 受け取ってよい住所（本番とお試し）
 
